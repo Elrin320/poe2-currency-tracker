@@ -84,20 +84,20 @@ export default function PriceHistoryChart({
       {data.length < 2 ? (
         <p className="text-sm text-[var(--text-muted)] py-10 text-center">{t.history.noHistory}</p>
       ) : (
-        <ResponsiveContainer width="100%" height={260}>
+        <ResponsiveContainer width="100%" height={300}>
           <LineChart data={data}>
-            <CartesianGrid stroke="#36332c" strokeDasharray="3 3" />
-            <XAxis dataKey="time" stroke="#8b887d" fontSize={11} tickLine={false} />
-            <YAxis stroke="#8b887d" fontSize={11} tickLine={false} width={50} />
+            <CartesianGrid stroke="#3a2c18" strokeDasharray="3 3" />
+            <XAxis dataKey="time" stroke="#a99b7c" fontSize={11} tickLine={false} />
+            <YAxis stroke="#a99b7c" fontSize={11} tickLine={false} width={50} />
             <Tooltip
               contentStyle={{
-                background: "#1a1c22",
-                border: "1px solid #36332c",
-                borderRadius: 6,
-                color: "#e3e0d7",
+                background: "#1e160d",
+                border: "1px solid #5c4420",
+                borderRadius: 2,
+                color: "#ece2c8",
               }}
             />
-            <Line type="monotone" dataKey="value" stroke="#b08d57" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="value" stroke="#f0cf8a" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       )}
