@@ -122,6 +122,16 @@ export interface StrategyStep {
   risk: RiskLevel;
   alternativeEn?: string; // a cheaper/safer/riskier alternative to this specific step
   alternativeFr?: string;
+  // Optional estimated odds for a random-roll step (plain/homogenising
+  // Exalted Orb, Chaos spam, etc.), computed in lib/craft/probability.ts
+  // under an explicit simplifying assumption (every known mod in the
+  // relevant pool is equally likely to roll) -- real PoE2 mod weights are
+  // NOT uniform and are not verified for this project, so this is always
+  // an approximation, never asserted as the game's real odds. Omitted
+  // entirely (not zero) for steps this assumption can't reasonably cover
+  // (Essence, Fracturing, Alloy, Flux, etc.).
+  estimatedProbability?: number; // 0..1
+  probabilityPoolSize?: number; // how many known mods the estimate divides by
 }
 
 export type StrategyTier = "economic" | "balanced" | "god-roll";

@@ -86,6 +86,11 @@ export interface Dictionary {
     convertsTo: string;
     suggestionsTitle: string;
     suggestionsIntro: string;
+    probability: {
+      badge: string;
+      basis: string;
+      basisSuffix: string;
+    };
     search: {
       chooseClass: string;
       searchLabel: string;
@@ -219,6 +224,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       convertsTo: "en",
       suggestionsTitle: "Mécaniques alternatives à considérer",
       suggestionsIntro: "Ces options peuvent couvrir un ou plusieurs de vos affixes visés, mais leurs données exactes sont moins vérifiées que les étapes du plan ci-dessus.",
+      probability: {
+        badge: "estimation",
+        basis: "Hypothèse simplificatrice : poids égal entre les",
+        basisSuffix: "mods connus de ce type pour cette classe d'objet -- les poids réels du jeu ne sont pas vérifiés et peuvent être très différents.",
+      },
       search: {
         chooseClass: "1. Choisir une classe d'objet",
         searchLabel: "2. Rechercher les stats souhaitées",
@@ -349,6 +359,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       convertsTo: "into",
       suggestionsTitle: "Alternative Mechanics to Consider",
       suggestionsIntro: "These options may cover one or more of your target affixes, but their exact data is less verified than the plan steps above.",
+      probability: {
+        badge: "estimate",
+        basis: "Simplifying assumption: equal weight across the",
+        basisSuffix: "known mods of this type for this item class -- the game's real weights aren't verified and may differ significantly.",
+      },
       search: {
         chooseClass: "1. Choose an item class",
         searchLabel: "2. Search for the stats you want",

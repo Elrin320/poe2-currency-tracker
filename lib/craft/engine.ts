@@ -3,6 +3,7 @@ import { findBase } from "./data/bases";
 import { findMethod } from "./data/methods";
 import { STRATEGIES } from "./data/strategies";
 import { ALLOY_VARIANTS, FLUX_VARIANTS } from "./data/alloys";
+import { estimateRandomRollProbability } from "./probability";
 import type { AlloyVariant, Affix, FluxVariant, ItemBase, Mod, RiskLevel, Strategy } from "./types";
 
 // The planner is deliberately rule-based, not a probability simulator: the
@@ -91,6 +92,11 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
 
   rest.forEach((affix, i) => {
     const isLast = i === rest.length - 1;
+    const homogenising = i !== 0;
+    const priorTags = [first, ...rest.slice(0, i)].filter((a): a is Affix => Boolean(a)).flatMap((a) => a.tags);
+    const estimate = base
+      ? estimateRandomRollProbability(base.itemClass, affix.kind, homogenising ? priorTags : undefined)
+      : null;
     steps.push({
       methodId: "exalted",
       omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
@@ -103,6 +109,8 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
       alternativeFr: isLast
         ? "Si le mauvais affixe apparaît à la place, l'annuler (idéalement avec un Augure directionnel) et retenter."
         : undefined,
+      estimatedProbability: estimate?.probability,
+      probabilityPoolSize: estimate?.poolSize,
     });
   });
 
@@ -207,6 +215,9 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
 
   rest.forEach((m, i) => {
     const isLast = i === rest.length - 1;
+    const homogenising = i !== 0;
+    const priorTags = [first, ...rest.slice(0, i)].filter((r): r is Mod => Boolean(r)).flatMap((r) => r.tags);
+    const estimate = estimateRandomRollProbability(m.itemClass, m.kind, homogenising ? priorTags : undefined);
     steps.push({
       methodId: "exalted",
       omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
@@ -219,6 +230,8 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
       alternativeFr: isLast
         ? "Si le mauvais affixe apparaît à la place, l'annuler (idéalement avec un Augure directionnel) et retenter."
         : undefined,
+      estimatedProbability: estimate?.probability,
+      probabilityPoolSize: estimate?.poolSize,
     });
   });
 
