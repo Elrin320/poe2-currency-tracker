@@ -2,40 +2,126 @@
 
 import { useState } from "react";
 
+// poe.ninja's PoE2 currency-exchange endpoint currently returns `icon: null`
+// for every single entry (verified against live responses) -- there is no
+// real artwork to load. Rather than show a bare placeholder, we generate a
+// small, deterministic, good-looking badge per currency: a gradient colored
+// by its category plus the id's hash, with its initials on top. Two
+// currencies always get the same badge, and it never depends on the network.
+
+function hashString(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+const PALETTES: Record<string, [string, string]> = {
+  "Basic Currency": ["#c9a227", "#7a5b12"],
+  Shards: ["#9ca3af", "#4b5563"],
+  Other: ["#8c2a2a", "#4a1414"],
+};
+
+function paletteFor(category: string, seed: number): [string, string] {
+  const base = PALETTES[category] ?? PALETTES.Other;
+  // Rotate the hue slightly per-id so currencies in the same category are
+  // still visually distinguishable from one another, not identical discs.
+  const hueShift = (seed % 40) - 20;
+  return [shiftHue(base[0], hueShift), shiftHue(base[1], hueShift)];
+}
+
+function shiftHue(hex: string, degrees: number): string {
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b);
+  let h = 0;
+  const l = (max + min) / 2;
+  const d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  h = (h + degrees + 360) % 360;
+  return `hsl(${h.toFixed(0)}, ${(s * 100).toFixed(0)}%, ${(l * 100).toFixed(0)}%)`;
+}
+
+function initialsFor(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+}
+
 export default function CurrencyIcon({
   src,
   alt,
+  category = "Other",
   size = 32,
 }: {
   src: string | null;
   alt: string;
+  category?: string;
   size?: number;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [externalFailed, setExternalFailed] = useState(false);
 
-  if (!src || failed) {
+  // Prefer a real icon if poe.ninja ever supplies one (future-proofing);
+  // fall back to our generated badge otherwise.
+  if (src && !externalFailed) {
     return (
-      <div
+      // Arbitrary external host, chosen at runtime from poe.ninja's own data.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={alt}
+        width={size}
+        height={size}
+        onError={() => setExternalFailed(true)}
+        className="rounded-full bg-[var(--bg-panel-raised)] object-contain"
         style={{ width: size, height: size }}
-        className="flex items-center justify-center rounded-full bg-[var(--bg-panel-raised)] border border-[var(--border)] text-[10px] text-[var(--text-muted)] font-display"
-      >
-        {alt.slice(0, 2).toUpperCase()}
-      </div>
+      />
     );
   }
 
-  // Official in-game icons, served directly from poe.ninja's CDN reference
-  // (arbitrary external hosts, so next/image would need a wildcard remote
-  // pattern anyway -- a plain <img> keeps this dependency-free).
+  const seed = hashString(alt);
+  const [c1, c2] = paletteFor(category, seed);
+  const gradId = `g${seed}`;
+
   return (
-    <img
-      src={src}
-      alt={alt}
+    <svg
       width={size}
       height={size}
-      onError={() => setFailed(true)}
-      className="rounded-full bg-[var(--bg-panel-raised)] object-contain"
-      style={{ width: size, height: size }}
-    />
+      viewBox="0 0 32 32"
+      style={{ flex: "none" }}
+      aria-label={alt}
+      role="img"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor={c1} />
+          <stop offset="100%" stopColor={c2} />
+        </linearGradient>
+      </defs>
+      <circle cx="16" cy="16" r="15" fill={`url(#${gradId})`} stroke="#2d2b26" strokeWidth="1" />
+      <circle cx="16" cy="16" r="15" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
+      <text
+        x="16"
+        y="16"
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize="11"
+        fontWeight="700"
+        fill="#0b0b0d"
+        style={{ fontFamily: "system-ui, sans-serif" }}
+      >
+        {initialsFor(alt)}
+      </text>
+    </svg>
   );
 }

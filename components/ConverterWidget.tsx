@@ -96,7 +96,7 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
         <div>
           <label className="block text-xs text-[var(--text-muted)] mb-1">{t.exchange.amount}</label>
           <div className="flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2">
-            {fromRow && <CurrencyIcon src={fromRow.icon} alt={fromRow.nameEn} size={24} />}
+            {fromRow && <CurrencyIcon src={fromRow.icon} alt={fromRow.nameEn} category={fromRow.category} size={24} />}
             <input
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
@@ -109,7 +109,7 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
         <div>
           <label className="block text-xs text-[var(--text-muted)] mb-1">{t.exchange.total}</label>
           <div className="flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2">
-            {toRow && <CurrencyIcon src={toRow.icon} alt={toRow.nameEn} size={24} />}
+            {toRow && <CurrencyIcon src={toRow.icon} alt={toRow.nameEn} category={toRow.category} size={24} />}
             <span className="text-[var(--gold-bright)] font-medium">
               {total !== null ? total.toLocaleString(locale === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 4 }) : "—"}
             </span>

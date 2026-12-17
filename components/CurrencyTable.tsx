@@ -88,7 +88,7 @@ export default function CurrencyTable() {
               >
                 <td className="px-4 py-3">
                   <Link href={`/currency/${encodeURIComponent(r.id)}`} className="flex items-center gap-3">
-                    <CurrencyIcon src={r.icon} alt={r.nameEn} size={28} />
+                    <CurrencyIcon src={r.icon} alt={r.nameEn} category={r.category} size={28} />
                     <span className="text-[var(--text)]">{locale === "fr" ? r.nameFr : r.nameEn}</span>
                   </Link>
                 </td>

@@ -77,7 +77,7 @@ export default function HomePage() {
               href={`/currency/${encodeURIComponent(r.id)}`}
               className="rounded-lg border border-[var(--border)] bg-[var(--bg-panel)] p-4 flex items-center gap-3 hover:border-[var(--gold)] transition-colors"
             >
-              <CurrencyIcon src={r.icon} alt={r.nameEn} size={36} />
+              <CurrencyIcon src={r.icon} alt={r.nameEn} category={r.category} size={36} />
               <div className="flex-1 min-w-0">
                 <p className="truncate text-sm text-[var(--text)]">
                   {locale === "fr" ? r.nameFr : r.nameEn}

@@ -37,7 +37,7 @@ export default function CurrencyDetailPage({
     <div className="mx-auto max-w-4xl px-4 py-12 space-y-8">
       {row && (
         <div className="flex items-center gap-4">
-          <CurrencyIcon src={row.icon} alt={row.nameEn} size={56} />
+          <CurrencyIcon src={row.icon} alt={row.nameEn} category={row.category} size={56} />
           <div>
             <h1 className="font-display text-2xl text-[var(--gold-bright)]">
               {locale === "fr" ? row.nameFr : row.nameEn}

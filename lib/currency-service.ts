@@ -68,11 +68,14 @@ async function fetchLive(league: string): Promise<CurrencyDataResult> {
 
   const rows: CurrencyRow[] = overview.lines.map((line) => {
     const meta = itemMap.get(line.id);
-    const nameEn = meta?.name ?? line.id;
-    const enrichment = enrichCurrency(nameEn);
+    // poe.ninja's `core.items` metadata (which should carry a human name) is
+    // missing for many currencies -- enrichCurrency looks up the *stable id*
+    // first (reliable), and only falls back to poe.ninja's name if it has no
+    // better idea what the id means.
+    const enrichment = enrichCurrency(line.id, meta?.name);
     return {
       id: line.id,
-      nameEn,
+      nameEn: enrichment.nameEn,
       nameFr: enrichment.nameFr,
       icon: meta?.icon ?? null,
       category: enrichment.category,
