@@ -1,27 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  /* Obsidian base — cold, not the warm "tavern" black of generic fantasy UIs */
-  --bg: #0a0b0d;
-  --bg-panel: #131419;
-  --bg-panel-raised: #1a1c22;
-  --border: #36332c;
-  --border-bright: #534c3c;
+  /* Obsidian + burnt wood — warm dark base, closer to the real game's tone
+     than the previous cold obsidian. */
+  --bg: #0a0806;
+  --bg-panel: #161009;
+  --bg-panel-raised: #1e160d;
+  --border: #3a2c18;
+  --border-bright: #5c4420;
 
-  /* Bronze — burnished metal, not storybook gold */
-  --bronze: #b08d57;
-  --bronze-bright: #d9b578;
+  /* Bronze is now engraved gold — the metal of the game's own UI frames,
+     not a flat "fantasy UI" brass. */
+  --bronze: #c9a35a;
+  --bronze-bright: #f0cf8a;
+  --bronze-dim: #8a713f;
 
-  /* Oxide — burnt rust-red, used for secondary accents / negative trend */
-  --oxide: #9c4330;
-  --oxide-bright: #c25a3f;
+  /* Oxide is now deep crimson — wax-seal / banner red, used for the
+     primary call-to-action and negative trend, never as wallpaper. */
+  --oxide: #7a1f1f;
+  --oxide-bright: #a8342f;
 
-  /* Chaos green — the one color PoE players associate with volatile currency */
-  --chaos: #7c9a4a;
-  --chaos-bright: #a0c46a;
+  /* Chaos green — kept from the previous system; still the color PoE
+     players associate with volatile currency. */
+  --chaos: #7a9a52;
+  --chaos-bright: #9ec26e;
 
-  --text: #e3e0d7;
-  --text-muted: #8b887d;
+  /* Cold mist accent, used only in soft background glows to echo the
+     game's own cold-over-warm hero lighting. */
+  --mist: #3c5a7a;
+
+  --text: #ece2c8;
+  --text-muted: #a99b7c;
 }
 
 @theme inline {
@@ -38,8 +47,10 @@
   --color-chaos-bright: var(--chaos-bright);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
-  --font-display: var(--font-oswald);
+  --font-display: var(--font-cinzel);
+  --font-body: var(--font-spectral);
   --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
 }
 
 body {
@@ -47,14 +58,24 @@ body {
   color: var(--text);
   font-family: var(--font-inter), system-ui, sans-serif;
   background-image:
-    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(176, 141, 87, 0.07), transparent 60%),
-    radial-gradient(ellipse 700px 500px at 100% 10%, rgba(156, 67, 48, 0.06), transparent 55%);
+    radial-gradient(ellipse 900px 520px at 50% -10%, rgba(60, 90, 122, 0.22), transparent 60%),
+    radial-gradient(ellipse 620px 420px at 14% 0%, rgba(122, 31, 31, 0.1), transparent 60%),
+    radial-gradient(ellipse 620px 420px at 100% 10%, rgba(201, 163, 90, 0.07), transparent 55%);
   background-repeat: no-repeat;
+  position: relative;
 }
 
 .font-display {
-  font-family: var(--font-oswald), "Arial Narrow", sans-serif;
-  letter-spacing: 0.01em;
+  font-family: var(--font-cinzel), "Times New Roman", serif;
+  letter-spacing: 0.02em;
+}
+
+.font-body {
+  font-family: var(--font-spectral), Georgia, serif;
+}
+
+.font-mono {
+  font-family: var(--font-jetbrains), "SF Mono", monospace;
 }
 
 ::selection {
@@ -72,35 +93,37 @@ body {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Angular UI chrome: clipped-corner panels and controls, in place of the  */
-/* generic rounded-card / pill-button kit. The cut corner is the site's   */
-/* one recurring structural motif — it should read as "metal plate",      */
-/* not as decoration repeated for its own sake.                          */
+/* Fine material grain over the whole page, so flat gradients read as      */
+/* worked metal and old wood rather than UI paint. Pure decoration, never  */
+/* intercepts clicks.                                                      */
+/* ---------------------------------------------------------------------- */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Panels and controls: plain bordered plates with a beveled top highlight.*/
+/* The previous diagonal-cut corner was this site's one recurring motif;   */
+/* it read as generic "sci-fi HUD" rather than Path of Exile. The game's   */
+/* own panels are rectangular frames with worked metal corners -- so the   */
+/* structural motif now lives in the ornament primitives below (see       */
+/* components/ornament/Ornament.tsx) applied selectively to the handful of*/
+/* panels that should carry it, while everyday panels stay plain so that  */
+/* ornament doesn't turn into wallpaper.                                  */
 /* ---------------------------------------------------------------------- */
 
-.panel-cut {
-  position: relative;
-  clip-path: polygon(
-    0 0,
-    calc(100% - 14px) 0,
-    100% 14px,
-    100% 100%,
-    14px 100%,
-    0 calc(100% - 14px)
-  );
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-}
-
+.panel-cut,
 .panel-cut-sm {
   position: relative;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
   background: var(--bg-panel);
   border: 1px solid var(--border);
 }
 
-/* Thin top-edge highlight to suggest a beveled metal plate rather than a
-   flat card with a drop shadow. */
 .panel-cut::before,
 .panel-cut-sm::before {
   content: "";
@@ -111,19 +134,74 @@ body {
   pointer-events: none;
 }
 
-.btn-cut {
-  position: relative;
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
+.btn-cut,
 .btn-cut-sm {
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  position: relative;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, filter 150ms ease;
 }
 
 .input-cut {
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  border-radius: 1px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Parchment note: a torn-edge aged-paper callout, used for the honesty    */
+/* caveats and verification notes that are this project's core voice --   */
+/* a different material on purpose, so a "read this carefully" note never */
+/* blends into ordinary UI chrome.                                        */
+/* ---------------------------------------------------------------------- */
+.parchment-note {
+  position: relative;
+  background:
+    radial-gradient(circle at 18% 30%, rgba(120, 95, 55, 0.12), transparent 45%),
+    radial-gradient(circle at 82% 70%, rgba(120, 95, 55, 0.1), transparent 50%),
+    linear-gradient(135deg, #e9dcb8, #d8c69a 60%, #cdb98a);
+  color: #3a2e1a;
+  clip-path: polygon(0 1.5%, 2% 0, 98% 0.6%, 100% 2%, 99.3% 97%, 97% 100%, 1.4% 99.2%, 0 96%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.parchment-note::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background: repeating-linear-gradient(8deg, rgba(90, 70, 35, 0.05) 0 2px, transparent 2px 5px);
+  pointer-events: none;
+}
+.parchment-note .parchment-label {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6b2a1f;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Plaque section divider: a hairline rule flanked by a small gold         */
+/* fleuron, used in place of a generic eyebrow label above a section.     */
+/* ---------------------------------------------------------------------- */
+.plaque-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.plaque-divider .plaque-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-bright));
+}
+.plaque-divider .plaque-line.right {
+  background: linear-gradient(90deg, var(--border-bright), transparent);
+}
+.plaque-divider .plaque-label {
+  font-family: var(--font-cinzel), serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--bronze);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

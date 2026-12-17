@@ -53,6 +53,7 @@ export interface Dictionary {
     title: string;
     subtitle: string;
     versionNote: string;
+    versionNoteLabel: string;
     ctaPlanner: string;
     ctaGuides: string;
     plannerTitle: string;
@@ -204,6 +205,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         "Un plan de craft pas-à-pas vers l'objet visé, basé sur les vraies mécaniques de Path of Exile 2 1.0 -- jamais sur des probabilités inventées.",
       versionNote:
         "Contenu vérifié contre les notes de patch officielles de la version 1.0.0 « Conquerors of Wraeclast ». Chaque mécanique affiche son niveau de confiance.",
+      versionNoteLabel: "Note de vérification",
       ctaPlanner: "Ouvrir le planificateur",
       ctaGuides: "Parcourir les guides",
       plannerTitle: "Planificateur de Craft",
@@ -356,6 +358,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         "A step-by-step crafting plan toward your target item, grounded in real Path of Exile 2 1.0 mechanics -- never invented probabilities.",
       versionNote:
         "Content verified against the official 1.0.0 \"Conquerors of Wraeclast\" patch notes. Every mechanic shows its confidence level.",
+      versionNoteLabel: "Verification note",
       ctaPlanner: "Open the planner",
       ctaGuides: "Browse guides",
       plannerTitle: "Crafting Planner",

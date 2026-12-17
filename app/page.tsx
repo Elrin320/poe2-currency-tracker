@@ -8,6 +8,7 @@ import CurrencyIcon from "@/components/CurrencyIcon";
 import StatusBadge from "@/components/StatusBadge";
 import Sparkline from "@/components/Sparkline";
 import BenchmarkValues, { benchmarkValue, formatValue } from "@/components/BenchmarkValues";
+import { OrnateCorners, Rivets, SealBadge, BloodRule, PlaqueDivider } from "@/components/ornament/Ornament";
 
 export default function HomePage() {
   const { t, locale } = useI18n();
@@ -30,13 +31,31 @@ export default function HomePage() {
 
   return (
     <div>
-      <section className="border-b border-[var(--border)]">
-        <div className="mx-auto max-w-6xl px-4 py-14 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
-          <div>
-            <h1 className="font-display text-4xl md:text-5xl font-medium text-[var(--text)] mb-4 leading-tight">
+      <section className="border-b border-[var(--border)] relative overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 900px 480px at 30% -20%, rgba(60,90,122,0.3), transparent 60%), radial-gradient(ellipse 600px 400px at 90% 10%, rgba(201,163,90,0.08), transparent 60%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-6xl px-4 py-14 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
+          <div
+            className="relative border border-[var(--border-bright)] p-8 sm:p-10"
+            style={{ background: "rgba(22,16,9,0.4)" }}
+          >
+            <OrnateCorners />
+            <Rivets />
+            <SealBadge
+              title={t.home.title}
+              className="hidden sm:block"
+              style={{ position: "absolute", top: -26, right: 32 }}
+            />
+            <h1 className="font-display text-4xl md:text-5xl font-semibold uppercase tracking-wide text-[var(--bronze-bright)] mb-3 leading-tight">
               {t.home.title}
             </h1>
-            <p className="text-[var(--text-muted)] max-w-md mb-7">{t.home.subtitle}</p>
+            <BloodRule />
+            <p className="font-body text-[var(--text-muted)] max-w-md mt-4 mb-7">{t.home.subtitle}</p>
 
             <div className="max-w-md mb-7">
               <input
@@ -50,7 +69,13 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/exchange"
-                className="btn-cut bg-[var(--bronze)] text-[#14110a] px-5 py-2.5 text-sm font-medium hover:bg-[var(--bronze-bright)]"
+                className="px-7 py-3 text-[13px] font-display font-semibold uppercase tracking-wider text-[var(--bronze-bright)]"
+                style={{
+                  background: "linear-gradient(180deg, var(--oxide-bright), var(--oxide) 80%)",
+                  border: "1px solid var(--bronze)",
+                  clipPath: "polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%)",
+                  boxShadow: "0 2px 14px rgba(122,31,31,0.5), 0 1px 0 rgba(255,255,255,0.12) inset",
+                }}
               >
                 {t.home.ctaExchange}
               </Link>
@@ -65,7 +90,8 @@ export default function HomePage() {
 
           {ticker && (
             <Link href={`/currency/${encodeURIComponent(ticker.id)}`} className="block">
-              <div className="panel-cut p-6">
+              <div className="panel-cut p-6 relative">
+                <OrnateCorners size={22} inset={8} />
                 <p className="text-xs text-[var(--text-muted)] mb-4">{t.home.heroTicker}</p>
                 <div className="flex items-center gap-4 mb-5">
                   <CurrencyIcon src={ticker.icon} alt={ticker.nameEn} category={ticker.category} size={52} />
@@ -125,10 +151,12 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="font-display text-xl text-[var(--text)]">{t.home.topCurrencies}</h2>
+        <div className="mb-6">
+          <PlaqueDivider label={t.home.topCurrencies} />
           {data && !ticker && (
-            <StatusBadge source={data.source} lastSyncedAt={data.lastSyncedAt} error={data.error} />
+            <div className="mt-3 flex justify-center">
+              <StatusBadge source={data.source} lastSyncedAt={data.lastSyncedAt} error={data.error} />
+            </div>
           )}
         </div>
 

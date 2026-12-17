@@ -6,6 +6,7 @@ import { useCurrencies } from "@/lib/hooks/useCurrencies";
 import CurrencyIcon from "./CurrencyIcon";
 import StatusBadge from "./StatusBadge";
 import { BENCHMARK_IDS } from "./BenchmarkValues";
+import { OrnateCorners } from "./ornament/Ornament";
 import type { CurrencyRow } from "@/lib/currency-service";
 
 function displayName(row: CurrencyRow, locale: string) {
@@ -66,7 +67,8 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
   }
 
   return (
-    <div className="panel-cut p-5 space-y-5">
+    <div className="panel-cut p-5 space-y-5 relative">
+      <OrnateCorners size={26} inset={8} />
       <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-end">
         <CurrencySelect
           label={t.exchange.from}

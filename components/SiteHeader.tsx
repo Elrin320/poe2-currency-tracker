@@ -9,16 +9,13 @@ function NavLink({ href, label, active }: { href: string; label: string; active:
   return (
     <Link
       href={href}
-      className={`relative py-1 text-sm transition-colors ${
-        active ? "text-[var(--bronze-bright)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+      className={`relative py-1 font-display text-[11.5px] font-semibold uppercase tracking-[0.14em] border-b transition-colors ${
+        active
+          ? "text-[var(--bronze-bright)] border-b-[var(--bronze-dim)]"
+          : "text-[var(--text)]/85 border-b-transparent hover:text-[var(--bronze-bright)]"
       }`}
     >
       {label}
-      <span
-        className={`absolute -bottom-[2px] left-0 h-[2px] bg-[var(--bronze)] transition-all ${
-          active ? "w-full" : "w-0"
-        }`}
-      />
     </Link>
   );
 }
@@ -36,24 +33,38 @@ export default function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur">
+    <header
+      className="sticky top-0 z-50 border-y border-[var(--bronze-dim)] relative"
+      style={{
+        background: "linear-gradient(180deg, #241b11, #1b140d 70%, #140e08)",
+        boxShadow:
+          "0 1px 0 rgba(240,207,138,0.18) inset, 0 -1px 0 rgba(240,207,138,0.12) inset, 0 8px 24px rgba(0,0,0,0.45)",
+      }}
+    >
+      <div
+        className="pointer-events-none absolute left-0 right-0 top-[3px] h-px"
+        style={{
+          background: "repeating-linear-gradient(90deg, rgba(201,163,90,0.35) 0 4px, transparent 4px 10px)",
+        }}
+      />
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <span
-            className="inline-block h-7 w-7 bg-[var(--bg-panel-raised)] border border-[var(--border-bright)]"
-            style={{
-              clipPath: "polygon(0 0, 75% 0, 100% 25%, 100% 100%, 25% 100%, 0 75%)",
-              background: "linear-gradient(135deg, var(--bronze), var(--oxide))",
-            }}
-          />
-          <span className="font-display text-base tracking-wide text-[var(--text)]">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" stroke="#c9a35a" strokeWidth="1.2" />
+            <path d="M20 7 L20 33 M10 12 L30 28 M30 12 L10 28" stroke="#f0cf8a" strokeWidth="1.4" strokeLinecap="round" />
+            <circle cx="20" cy="20" r="3.4" fill="#7a1f1f" stroke="#f0cf8a" strokeWidth="1" />
+          </svg>
+          <span className="font-display text-sm font-semibold tracking-[0.1em] uppercase text-[var(--bronze-bright)]">
             {t.siteName}
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7">
-          {links.map((l) => (
-            <NavLink key={l.href} href={l.href} label={l.label} active={pathname === l.href} />
+        <nav className="hidden md:flex items-center gap-6">
+          {links.map((l, i) => (
+            <span key={l.href} className="flex items-center gap-6">
+              {i > 0 && <span className="text-[var(--bronze-dim)] text-[10px]">◆</span>}
+              <NavLink href={l.href} label={l.label} active={pathname === l.href} />
+            </span>
           ))}
         </nav>
 
