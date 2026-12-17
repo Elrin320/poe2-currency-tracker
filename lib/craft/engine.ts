@@ -3,7 +3,7 @@ import { findBase } from "./data/bases";
 import { findMethod } from "./data/methods";
 import { STRATEGIES } from "./data/strategies";
 import { ALLOY_VARIANTS, FLUX_VARIANTS } from "./data/alloys";
-import { estimateRandomRollProbability, poolSizeFor } from "./probability";
+import { estimateRandomRollRange, poolSizeFor, riskFromProbability } from "./probability";
 import type { AlloyVariant, Affix, FluxVariant, ItemBase, Mod, RiskLevel, Strategy } from "./types";
 
 // The planner is deliberately rule-based, not a probability simulator: the
@@ -95,23 +95,25 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
     const isLast = i === rest.length - 1;
     const homogenising = i !== 0;
     const priorTags = [first, ...rest.slice(0, i)].filter((a): a is Affix => Boolean(a)).flatMap((a) => a.tags);
-    const estimate = base
-      ? estimateRandomRollProbability(base.itemClass, affix.kind, homogenising ? priorTags : undefined)
+    const range = base
+      ? estimateRandomRollRange(base.itemClass, affix.kind, homogenising ? priorTags : undefined)
       : null;
     steps.push({
       methodId: "exalted",
       omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
       goalEn: `Add "${affix.nameEn}" with ${i === 0 ? "a plain Exalted Orb" : "a homogenising Exalted Orb, pulling toward tags already present"}.`,
       goalFr: `Ajouter « ${affix.nameFr} » avec ${i === 0 ? "une Orbe Exaltée simple" : "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents"}.`,
-      risk: targets.length > 2 ? "high" : "medium",
+      risk: riskFromProbability(targets.length > 2 ? "high" : "medium", range?.worst.probability),
       alternativeEn: isLast
         ? "If the wrong modifier lands instead, Annul it (ideally with a directional Omen) and try again."
         : undefined,
       alternativeFr: isLast
         ? "Si le mauvais affixe apparaît à la place, l'annuler (idéalement avec un Augure directionnel) et retenter."
         : undefined,
-      estimatedProbability: estimate?.probability,
-      probabilityPoolSize: estimate?.poolSize,
+      estimatedProbability: range?.best.probability,
+      probabilityPoolSize: range?.best.poolSize,
+      estimatedProbabilityWorstCase: range?.isRange ? range.worst.probability : undefined,
+      probabilityPoolSizeWorstCase: range?.isRange ? range.worst.poolSize : undefined,
     });
   });
 
@@ -231,21 +233,23 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
     const isLast = i === rest.length - 1;
     const homogenising = i !== 0;
     const priorTags = [first, ...rest.slice(0, i)].filter((r): r is Mod => Boolean(r)).flatMap((r) => r.tags);
-    const estimate = estimateRandomRollProbability(m.itemClass, m.kind, homogenising ? priorTags : undefined);
+    const range = estimateRandomRollRange(m.itemClass, m.kind, homogenising ? priorTags : undefined);
     steps.push({
       methodId: "exalted",
       omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
       goalEn: `Add "${m.name}" (${m.statText}) with ${i === 0 ? "a plain Exalted Orb" : "a homogenising Exalted Orb, pulling toward tags already present"}.`,
       goalFr: `Ajouter « ${m.name} » (${m.statText}) avec ${i === 0 ? "une Orbe Exaltée simple" : "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents"}.`,
-      risk: mods.length > 2 ? "high" : "medium",
+      risk: riskFromProbability(mods.length > 2 ? "high" : "medium", range?.worst.probability),
       alternativeEn: isLast
         ? "If the wrong modifier lands instead, Annul it (ideally with a directional Omen) and try again."
         : undefined,
       alternativeFr: isLast
         ? "Si le mauvais affixe apparaît à la place, l'annuler (idéalement avec un Augure directionnel) et retenter."
         : undefined,
-      estimatedProbability: estimate?.probability,
-      probabilityPoolSize: estimate?.poolSize,
+      estimatedProbability: range?.best.probability,
+      probabilityPoolSize: range?.best.poolSize,
+      estimatedProbabilityWorstCase: range?.isRange ? range.worst.probability : undefined,
+      probabilityPoolSizeWorstCase: range?.isRange ? range.worst.poolSize : undefined,
     });
   });
 
@@ -286,15 +290,18 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
   return { relatedStrategies: related, generated, alloySuggestions: alloys, fluxSuggestions: fluxes };
 }
 
-// Counts how many units of each currency id a strategy consumes, one unit
-// per step (the data doesn't model bulk quantities -- a real craft often
-// takes several attempts per step, so this is a floor, not a guarantee).
-export function estimateCurrencyCounts(strategy: Strategy): Record<string, number> {
+// Counts how many units of each currency id a set of steps consumes, one
+// unit per step (the data doesn't model bulk quantities -- a real craft
+// often takes several attempts per step, so this is a floor, not a
+// guarantee). Takes steps directly (not a whole Strategy) so callers can
+// also cost out an arbitrary subset, e.g. "what's left after the steps I've
+// already done."
+export function estimateCurrencyCounts(steps: Strategy["steps"]): Record<string, number> {
   const counts: Record<string, number> = {};
   const add = (id: string) => {
     counts[id] = (counts[id] ?? 0) + 1;
   };
-  for (const step of strategy.steps) {
+  for (const step of steps) {
     const method = findMethod(step.methodId);
     method?.currencyCost.forEach(add);
     step.omenIds?.forEach((omenId) => {

@@ -6,12 +6,20 @@ import { benchmarkValue, formatValue } from "@/components/BenchmarkValues";
 import CurrencyIcon from "@/components/CurrencyIcon";
 import MethodIcon, { resolveMethodDisplay } from "./MethodIcon";
 import { estimateCurrencyCounts } from "@/lib/craft/engine";
-import type { Strategy } from "@/lib/craft/types";
+import type { Strategy, StrategyStep } from "@/lib/craft/types";
 
-export default function CostEstimate({ strategy }: { strategy: Strategy }) {
+export default function CostEstimate({
+  strategy,
+  steps,
+  labelOverride,
+}: {
+  strategy: Strategy;
+  steps?: StrategyStep[]; // defaults to strategy.steps -- pass a subset to cost out just those steps
+  labelOverride?: string;
+}) {
   const { t, locale } = useI18n();
   const { data } = useCurrencies();
-  const counts = estimateCurrencyCounts(strategy);
+  const counts = estimateCurrencyCounts(steps ?? strategy.steps);
   const rows = data?.rows ?? [];
 
   let totalChaos = 0;
@@ -36,7 +44,7 @@ export default function CostEstimate({ strategy }: { strategy: Strategy }) {
   return (
     <div className="panel-cut-sm p-4 sm:p-5 space-y-3 sm:space-y-4" style={{ background: "var(--bg-panel)" }}>
       <div className="text-xs sm:text-sm uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
-        {t.craft.estimatedCost}
+        {labelOverride ?? t.craft.estimatedCost}
       </div>
 
       <div className="flex flex-wrap items-center gap-3 sm:gap-4">

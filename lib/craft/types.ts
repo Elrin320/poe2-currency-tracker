@@ -130,8 +130,15 @@ export interface StrategyStep {
   // an approximation, never asserted as the game's real odds. Omitted
   // entirely (not zero) for steps this assumption can't reasonably cover
   // (Essence, Fracturing, Alloy, Flux, etc.).
-  estimatedProbability?: number; // 0..1
-  probabilityPoolSize?: number; // how many known mods the estimate divides by
+  estimatedProbability?: number; // 0..1 -- the optimistic/"best case" figure
+  probabilityPoolSize?: number; // how many known mods the best-case estimate divides by
+  // For a homogenising step, the pessimistic/"worst case" counterpart: the
+  // odds if the Omen's tag-narrowing doesn't actually apply the way our tag
+  // vocabulary models it, so the roll is really across the full, unnarrowed
+  // pool. Left undefined (not equal to estimatedProbability) for a plain
+  // roll, where there's no such ambiguity to show a range for.
+  estimatedProbabilityWorstCase?: number; // 0..1
+  probabilityPoolSizeWorstCase?: number;
   // True for a step that isn't a dice roll at all (an Essence locking in its
   // guaranteed mod type, a Fracturing Orb locking in a mod already present) --
   // shown in the UI as its own "guaranteed" indicator rather than a percentage,

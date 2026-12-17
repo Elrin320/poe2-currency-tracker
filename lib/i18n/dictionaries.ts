@@ -95,6 +95,18 @@ export interface Dictionary {
       overallPartial: string;
       guaranteedBadge: string;
       guaranteedCaveat: string;
+      rangeBasisBest: string;
+      rangeBasisBestSuffix: string;
+      rangeBasisWorst: string;
+      rangeBasisWorstSuffix: string;
+    };
+    progress: {
+      stepsLabel: string; // rendered as "{done} / {total} {stepsLabel}"
+      reset: string;
+      markDone: string;
+      remainingOdds: string;
+      remainingCost: string;
+      allDone: string;
     };
     search: {
       chooseClass: string;
@@ -238,6 +250,18 @@ export const dictionaries: Record<Locale, Dictionary> = {
         overallPartial: "Estimation partielle : certaines étapes n'ont pas pu être chiffrées et ne sont pas incluses dans ce total.",
         guaranteedBadge: "garanti",
         guaranteedCaveat: "Pas un tirage au hasard : ce type d'action verrouille le résultat voulu dès qu'elle réussit -- sous réserve que la currency nécessaire (Essence correspondante, mod déjà présent...) soit disponible.",
+        rangeBasisBest: "Borne haute : si l'Augure restreint vraiment le tirage aux",
+        rangeBasisBestSuffix: "mods partageant déjà un tag présent sur l'objet.",
+        rangeBasisWorst: "Borne basse : sinon, le tirage se fait dans tout le pool du type, soit",
+        rangeBasisWorstSuffix: "mods.",
+      },
+      progress: {
+        stepsLabel: "étapes terminées",
+        reset: "Réinitialiser la progression",
+        markDone: "Marquer comme terminée",
+        remainingOdds: "Chance de réussite restante (à partir d'ici)",
+        remainingCost: "Currency restante estimée",
+        allDone: "Toutes les étapes sont marquées comme terminées.",
       },
       search: {
         chooseClass: "1. Choisir une classe d'objet",
@@ -378,6 +402,18 @@ export const dictionaries: Record<Locale, Dictionary> = {
         overallPartial: "Partial estimate: some steps couldn't be scored and aren't included in this total.",
         guaranteedBadge: "guaranteed",
         guaranteedCaveat: "Not a dice roll: this kind of action locks in the intended outcome as soon as it succeeds -- provided the currency it needs (a matching Essence, a mod already present...) is actually available.",
+        rangeBasisBest: "High end: if the Omen really does restrict the roll to the",
+        rangeBasisBestSuffix: "mods already sharing a tag on the item.",
+        rangeBasisWorst: "Low end: if it doesn't, the roll is across the whole pool for this type, i.e.",
+        rangeBasisWorstSuffix: "mods.",
+      },
+      progress: {
+        stepsLabel: "steps done",
+        reset: "Reset progress",
+        markDone: "Mark as done",
+        remainingOdds: "Remaining odds of success (from here)",
+        remainingCost: "Estimated remaining cost",
+        allDone: "Every step is marked done.",
       },
       search: {
         chooseClass: "1. Choose an item class",
