@@ -1,16 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0b0b0d;
-  --bg-panel: #16161a;
-  --bg-panel-raised: #1d1d22;
-  --border: #2d2b26;
-  --gold: #c9a227;
-  --gold-bright: #e6c35c;
-  --red-dark: #5c1a1a;
-  --red-bright: #8c2a2a;
-  --text: #e9e6df;
-  --text-muted: #9a958a;
+  /* Obsidian base — cold, not the warm "tavern" black of generic fantasy UIs */
+  --bg: #0a0b0d;
+  --bg-panel: #131419;
+  --bg-panel-raised: #1a1c22;
+  --border: #36332c;
+  --border-bright: #534c3c;
+
+  /* Bronze — burnished metal, not storybook gold */
+  --bronze: #b08d57;
+  --bronze-bright: #d9b578;
+
+  /* Oxide — burnt rust-red, used for secondary accents / negative trend */
+  --oxide: #9c4330;
+  --oxide-bright: #c25a3f;
+
+  /* Chaos green — the one color PoE players associate with volatile currency */
+  --chaos: #7c9a4a;
+  --chaos-bright: #a0c46a;
+
+  --text: #e3e0d7;
+  --text-muted: #8b887d;
 }
 
 @theme inline {
@@ -18,13 +29,16 @@
   --color-bg-panel: var(--bg-panel);
   --color-bg-panel-raised: var(--bg-panel-raised);
   --color-border: var(--border);
-  --color-gold: var(--gold);
-  --color-gold-bright: var(--gold-bright);
-  --color-red-dark: var(--red-dark);
-  --color-red-bright: var(--red-bright);
+  --color-border-bright: var(--border-bright);
+  --color-bronze: var(--bronze);
+  --color-bronze-bright: var(--bronze-bright);
+  --color-oxide: var(--oxide);
+  --color-oxide-bright: var(--oxide-bright);
+  --color-chaos: var(--chaos);
+  --color-chaos-bright: var(--chaos-bright);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
-  --font-display: var(--font-cinzel);
+  --font-display: var(--font-oswald);
   --font-sans: var(--font-inter);
 }
 
@@ -33,17 +47,19 @@ body {
   color: var(--text);
   font-family: var(--font-inter), system-ui, sans-serif;
   background-image:
-    radial-gradient(ellipse at top, rgba(140, 42, 42, 0.08), transparent 60%),
-    radial-gradient(ellipse at bottom, rgba(201, 162, 39, 0.05), transparent 55%);
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(176, 141, 87, 0.07), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 10%, rgba(156, 67, 48, 0.06), transparent 55%);
+  background-repeat: no-repeat;
 }
 
 .font-display {
-  font-family: var(--font-cinzel), serif;
+  font-family: var(--font-oswald), "Arial Narrow", sans-serif;
+  letter-spacing: 0.01em;
 }
 
 ::selection {
-  background: var(--gold);
-  color: #000;
+  background: var(--bronze);
+  color: #0a0b0d;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -51,6 +67,68 @@ body {
   width: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: var(--gold);
+  background: var(--bronze);
   border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Angular UI chrome: clipped-corner panels and controls, in place of the  */
+/* generic rounded-card / pill-button kit. The cut corner is the site's   */
+/* one recurring structural motif — it should read as "metal plate",      */
+/* not as decoration repeated for its own sake.                          */
+/* ---------------------------------------------------------------------- */
+
+.panel-cut {
+  position: relative;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+
+.panel-cut-sm {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+
+/* Thin top-edge highlight to suggest a beveled metal plate rather than a
+   flat card with a drop shadow. */
+.panel-cut::before,
+.panel-cut-sm::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-bright) 30%, transparent 80%);
+  pointer-events: none;
+}
+
+.btn-cut {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.btn-cut-sm {
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.input-cut {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
 }

@@ -53,7 +53,7 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
 
   if (!loading && rows.length === 0) {
     return (
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-panel)] p-6 text-center text-[var(--text-muted)]">
+      <div className="panel-cut p-6 text-center text-[var(--text-muted)]">
         {t.exchange.noData}
         {data && (
           <div className="mt-3">
@@ -65,7 +65,7 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
   }
 
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-panel)] p-5 space-y-5">
+    <div className="panel-cut p-5 space-y-5">
       <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-end">
         <CurrencySelect
           label={t.exchange.from}
@@ -78,7 +78,7 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
         <button
           onClick={swap}
           title={t.exchange.swap}
-          className="mb-1 mx-auto rounded-full border border-[var(--gold)] text-[var(--gold-bright)] h-10 w-10 flex items-center justify-center hover:bg-[var(--gold)] hover:text-black transition-colors"
+          className="mb-1 mx-auto btn-cut-sm border border-[var(--bronze)] text-[var(--bronze-bright)] h-10 w-10 flex items-center justify-center hover:bg-[var(--bronze)] hover:text-[#14110a] transition-colors"
         >
           ⇄
         </button>
@@ -95,7 +95,7 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs text-[var(--text-muted)] mb-1">{t.exchange.amount}</label>
-          <div className="flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2">
+          <div className="flex items-center gap-2 input-cut border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2">
             {fromRow && <CurrencyIcon src={fromRow.icon} alt={fromRow.nameEn} category={fromRow.category} size={24} />}
             <input
               value={amount}
@@ -108,9 +108,9 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
 
         <div>
           <label className="block text-xs text-[var(--text-muted)] mb-1">{t.exchange.total}</label>
-          <div className="flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2">
+          <div className="flex items-center gap-2 input-cut border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2">
             {toRow && <CurrencyIcon src={toRow.icon} alt={toRow.nameEn} category={toRow.category} size={24} />}
-            <span className="text-[var(--gold-bright)] font-medium">
+            <span className="text-[var(--bronze-bright)] font-medium">
               {total !== null ? total.toLocaleString(locale === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 4 }) : "—"}
             </span>
           </div>
@@ -131,7 +131,7 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
         <button
           onClick={copyRate}
           disabled={rate === null}
-          className="text-xs rounded border border-[var(--border)] px-2 py-1 text-[var(--text-muted)] hover:text-[var(--gold-bright)] hover:border-[var(--gold)] disabled:opacity-40"
+          className="text-xs btn-cut-sm border border-[var(--border)] px-2 py-1 text-[var(--text-muted)] hover:text-[var(--bronze-bright)] hover:border-[var(--bronze)] disabled:opacity-40"
         >
           {copied ? t.exchange.copied : t.exchange.copy}
         </button>
@@ -163,7 +163,7 @@ function CurrencySelect({
       <select
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2 text-[var(--text)] outline-none focus:border-[var(--gold)]"
+        className="w-full input-cut border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2 text-[var(--text)] outline-none focus:border-[var(--bronze)]"
       >
         {rows.map((r) => (
           <option key={r.id} value={r.id}>

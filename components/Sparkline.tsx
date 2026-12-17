@@ -15,7 +15,7 @@ export default function Sparkline({ values }: { values: number[] | null }) {
         <Line
           type="monotone"
           dataKey="v"
-          stroke={trendUp ? "#4ade80" : "#8c2a2a"}
+          stroke={trendUp ? "#a0c46a" : "#c25a3f"}
           strokeWidth={1.5}
           dot={false}
         />

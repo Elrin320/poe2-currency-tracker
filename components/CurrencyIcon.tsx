@@ -18,9 +18,9 @@ function hashString(s: string): number {
 }
 
 const PALETTES: Record<string, [string, string]> = {
-  "Basic Currency": ["#c9a227", "#7a5b12"],
+  "Basic Currency": ["#b08d57", "#6b5027"],
   Shards: ["#9ca3af", "#4b5563"],
-  Other: ["#8c2a2a", "#4a1414"],
+  Other: ["#9c4330", "#4a1f16"],
 };
 
 function paletteFor(category: string, seed: number): [string, string] {
@@ -83,8 +83,8 @@ export default function CurrencyIcon({
         width={size}
         height={size}
         onError={() => setExternalFailed(true)}
-        className="rounded-full bg-[var(--bg-panel-raised)] object-contain"
-        style={{ width: size, height: size }}
+        className="bg-[var(--bg-panel-raised)] object-contain"
+        style={{ width: size, height: size, clipPath: "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)" }}
       />
     );
   }
@@ -93,6 +93,9 @@ export default function CurrencyIcon({
   const [c1, c2] = paletteFor(category, seed);
   const gradId = `g${seed}`;
 
+  // A socketed hexagon rather than a plain disc — it reads as an item slot,
+  // not a generic avatar badge, and gives the angular motif used elsewhere
+  // on the site (panels, buttons) a counterpart at icon scale.
   return (
     <svg
       width={size}
@@ -108,16 +111,26 @@ export default function CurrencyIcon({
           <stop offset="100%" stopColor={c2} />
         </linearGradient>
       </defs>
-      <circle cx="16" cy="16" r="15" fill={`url(#${gradId})`} stroke="#2d2b26" strokeWidth="1" />
-      <circle cx="16" cy="16" r="15" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
+      <polygon
+        points="16,1 30,8.5 30,23.5 16,31 2,23.5 2,8.5"
+        fill={`url(#${gradId})`}
+        stroke="#36332c"
+        strokeWidth="1"
+      />
+      <polygon
+        points="16,1 30,8.5 30,23.5 16,31 2,23.5 2,8.5"
+        fill="none"
+        stroke="rgba(255,255,255,0.15)"
+        strokeWidth="1"
+      />
       <text
         x="16"
-        y="16"
+        y="16.5"
         textAnchor="middle"
         dominantBaseline="central"
-        fontSize="11"
+        fontSize="10.5"
         fontWeight="700"
-        fill="#0b0b0d"
+        fill="#0a0b0d"
         style={{ fontFamily: "system-ui, sans-serif" }}
       >
         {initialsFor(alt)}

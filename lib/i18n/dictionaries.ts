@@ -12,6 +12,7 @@ export interface Dictionary {
     source: string;
     ctaExchange: string;
     ctaDatabase: string;
+    heroTicker: string;
   };
   exchange: {
     title: string;
@@ -65,6 +66,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       source: "Source",
       ctaExchange: "Ouvrir le convertisseur",
       ctaDatabase: "Voir toutes les currencies",
+      heroTicker: "Cours du moment",
     },
     exchange: {
       title: "Échange de Devises",
@@ -124,6 +126,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       source: "Source",
       ctaExchange: "Open the converter",
       ctaDatabase: "Browse all currencies",
+      heroTicker: "Current rate",
     },
     exchange: {
       title: "Currency Exchange",

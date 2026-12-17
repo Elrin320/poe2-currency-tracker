@@ -42,12 +42,12 @@ export default function CurrencyTable() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.database.search}
-          className="rounded border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2 text-sm outline-none focus:border-[var(--gold)] md:w-72"
+          className="input-cut border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2 text-sm outline-none focus:border-[var(--bronze)] md:w-72"
         />
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="rounded border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2 text-sm outline-none focus:border-[var(--gold)]"
+          className="input-cut border border-[var(--border)] bg-[var(--bg-panel-raised)] px-3 py-2 text-sm outline-none focus:border-[var(--bronze)]"
         >
           <option value="all">{t.database.all}</option>
           {categories.map((c) => (
@@ -62,7 +62,7 @@ export default function CurrencyTable() {
         <StatusBadge source={data.source} lastSyncedAt={data.lastSyncedAt} error={data.error} />
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-[var(--border)] scrollbar-thin">
+      <div className="overflow-x-auto border border-[var(--border)] scrollbar-thin">
         <table className="w-full text-sm">
           <thead className="bg-[var(--bg-panel-raised)] text-[var(--text-muted)] text-left">
             <tr>
@@ -95,7 +95,7 @@ export default function CurrencyTable() {
                 <td className="px-4 py-3 hidden sm:table-cell text-[var(--text-muted)]">
                   {locale === "fr" ? r.categoryFr : r.category}
                 </td>
-                <td className="px-4 py-3 text-[var(--gold-bright)] font-medium">
+                <td className="px-4 py-3 text-[var(--bronze-bright)] font-medium">
                   {r.primaryValue !== null ? r.primaryValue.toFixed(2) : "—"}{" "}
                   <span className="text-[var(--text-muted)] font-normal">{data?.quoteCurrency}</span>
                 </td>

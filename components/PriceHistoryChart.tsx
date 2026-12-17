@@ -57,9 +57,9 @@ export default function PriceHistoryChart({
     }));
 
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-panel)] p-5">
+    <div className="panel-cut p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-display text-[var(--gold-bright)]">{t.history.title}</h3>
+        <h3 className="font-display text-[var(--text)]">{t.history.title}</h3>
         <div className="flex gap-1 text-xs">
           {[
             { label: t.history.day, value: 1 },
@@ -69,9 +69,9 @@ export default function PriceHistoryChart({
             <button
               key={opt.value}
               onClick={() => setDays(opt.value)}
-              className={`px-2 py-1 rounded border ${
+              className={`btn-cut-sm px-2 py-1 border ${
                 days === opt.value
-                  ? "border-[var(--gold)] text-[var(--gold-bright)]"
+                  ? "border-[var(--bronze)] text-[var(--bronze-bright)]"
                   : "border-[var(--border)] text-[var(--text-muted)]"
               }`}
             >
@@ -86,18 +86,18 @@ export default function PriceHistoryChart({
       ) : (
         <ResponsiveContainer width="100%" height={260}>
           <LineChart data={data}>
-            <CartesianGrid stroke="#2d2b26" strokeDasharray="3 3" />
-            <XAxis dataKey="time" stroke="#9a958a" fontSize={11} tickLine={false} />
-            <YAxis stroke="#9a958a" fontSize={11} tickLine={false} width={50} />
+            <CartesianGrid stroke="#36332c" strokeDasharray="3 3" />
+            <XAxis dataKey="time" stroke="#8b887d" fontSize={11} tickLine={false} />
+            <YAxis stroke="#8b887d" fontSize={11} tickLine={false} width={50} />
             <Tooltip
               contentStyle={{
-                background: "#1d1d22",
-                border: "1px solid #2d2b26",
+                background: "#1a1c22",
+                border: "1px solid #36332c",
                 borderRadius: 6,
-                color: "#e9e6df",
+                color: "#e3e0d7",
               }}
             />
-            <Line type="monotone" dataKey="value" stroke="#c9a227" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="value" stroke="#b08d57" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       )}
