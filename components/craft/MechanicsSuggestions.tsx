@@ -2,6 +2,9 @@
 
 import { useI18n } from "@/lib/i18n/context";
 import ConfidenceBadge from "./ConfidenceBadge";
+import ElementIcon from "./ElementIcon";
+import TagIcons from "./TagIcons";
+import { guessElementTag } from "./fluxTag";
 import type { AlloyVariant, FluxVariant } from "@/lib/craft/types";
 
 export default function MechanicsSuggestions({ alloys, fluxes }: { alloys: AlloyVariant[]; fluxes: FluxVariant[] }) {
@@ -23,6 +26,7 @@ export default function MechanicsSuggestions({ alloys, fluxes }: { alloys: Alloy
       <div className="space-y-2">
         {alloys.map((alloy) => (
           <div key={alloy.id} className="flex flex-wrap items-center gap-2 text-sm">
+            <TagIcons tags={alloy.tags ?? []} size={16} />
             <span className="font-medium" style={{ color: "var(--text)" }}>
               {locale === "fr" ? alloy.nameFr : alloy.nameEn}
             </span>
@@ -30,18 +34,22 @@ export default function MechanicsSuggestions({ alloys, fluxes }: { alloys: Alloy
             <ConfidenceBadge confidence={alloy.confidence} note={alloy.note} />
           </div>
         ))}
-        {fluxes.map((flux) => (
-          <div key={flux.id} className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-medium" style={{ color: "var(--text)" }}>
-              {locale === "fr" ? flux.nameFr : flux.nameEn}
-            </span>
-            <span style={{ color: "var(--text-muted)" }}>
-              {t.craft.convertsFrom} {locale === "fr" ? flux.fromTagsFr : flux.fromTagsEn} {t.craft.convertsTo}{" "}
-              {locale === "fr" ? flux.toTagFr : flux.toTagEn}
-            </span>
-            <ConfidenceBadge confidence={flux.confidence} note={flux.note} />
-          </div>
-        ))}
+        {fluxes.map((flux) => {
+          const fromTag = guessElementTag(flux.fromTagsEn);
+          return (
+            <div key={flux.id} className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-medium" style={{ color: "var(--text)" }}>
+                {locale === "fr" ? flux.nameFr : flux.nameEn}
+              </span>
+              <span className="inline-flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
+                {t.craft.convertsFrom} {fromTag && <ElementIcon tag={fromTag} size={16} />}
+                {locale === "fr" ? flux.fromTagsFr : flux.fromTagsEn} {t.craft.convertsTo}{" "}
+                <ElementIcon tag={flux.toTag} size={16} /> {locale === "fr" ? flux.toTagFr : flux.toTagEn}
+              </span>
+              <ConfidenceBadge confidence={flux.confidence} note={flux.note} />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

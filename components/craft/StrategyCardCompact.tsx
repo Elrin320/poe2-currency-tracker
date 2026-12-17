@@ -6,6 +6,7 @@ import { findAffix } from "@/lib/craft/data/affixes";
 import { findBase } from "@/lib/craft/data/bases";
 import ConfidenceBadge from "./ConfidenceBadge";
 import RiskBadge from "./RiskBadge";
+import TagIcons from "./TagIcons";
 import type { Strategy } from "@/lib/craft/types";
 
 export default function StrategyCardCompact({ strategy }: { strategy: Strategy }) {
@@ -37,7 +38,12 @@ export default function StrategyCardCompact({ strategy }: { strategy: Strategy }
           const affix = findAffix(id);
           if (!affix) return null;
           return (
-            <span key={id} className="border px-2 py-0.5 text-xs" style={{ borderColor: "var(--border)", color: "var(--text)" }}>
+            <span
+              key={id}
+              className="inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs"
+              style={{ borderColor: "var(--border)", color: "var(--text)" }}
+            >
+              <TagIcons tags={affix.tags} size={13} max={3} />
               {locale === "fr" ? affix.nameFr : affix.nameEn}
             </span>
           );

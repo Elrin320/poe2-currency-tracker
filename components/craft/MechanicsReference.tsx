@@ -3,6 +3,9 @@
 import { useI18n } from "@/lib/i18n/context";
 import { ALLOY_VARIANTS, ALLOY_ACQUISITION_NOTE, FLUX_VARIANTS, FLUX_ACQUISITION_NOTE } from "@/lib/craft/data/alloys";
 import ConfidenceBadge from "./ConfidenceBadge";
+import ElementIcon from "./ElementIcon";
+import TagIcons from "./TagIcons";
+import { guessElementTag } from "./fluxTag";
 
 export default function MechanicsReference() {
   const { t, locale } = useI18n();
@@ -26,7 +29,8 @@ export default function MechanicsReference() {
           {ALLOY_VARIANTS.map((alloy) => (
             <div key={alloy.id} className="panel-cut-sm p-4 space-y-2" style={{ background: "var(--bg-panel)" }}>
               <div className="flex items-start justify-between gap-2">
-                <h4 className="text-base font-medium" style={{ color: "var(--text)" }}>
+                <h4 className="flex items-center gap-2 text-base font-medium" style={{ color: "var(--text)" }}>
+                  <TagIcons tags={alloy.tags ?? []} size={17} />
                   {locale === "fr" ? alloy.nameFr : alloy.nameEn}
                 </h4>
                 <ConfidenceBadge confidence={alloy.confidence} note={alloy.note} />
@@ -55,20 +59,27 @@ export default function MechanicsReference() {
           {t.craft.fluxesTitle}
         </h3>
         <div className="grid gap-3 sm:grid-cols-2">
-          {FLUX_VARIANTS.map((flux) => (
-            <div key={flux.id} className="panel-cut-sm p-4 space-y-2" style={{ background: "var(--bg-panel)" }}>
-              <div className="flex items-start justify-between gap-2">
-                <h4 className="text-base font-medium" style={{ color: "var(--text)" }}>
-                  {locale === "fr" ? flux.nameFr : flux.nameEn}
-                </h4>
-                <ConfidenceBadge confidence={flux.confidence} note={flux.note} />
+          {FLUX_VARIANTS.map((flux) => {
+            const fromTag = guessElementTag(flux.fromTagsEn);
+            return (
+              <div key={flux.id} className="panel-cut-sm p-4 space-y-2" style={{ background: "var(--bg-panel)" }}>
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="text-base font-medium" style={{ color: "var(--text)" }}>
+                    {locale === "fr" ? flux.nameFr : flux.nameEn}
+                  </h4>
+                  <ConfidenceBadge confidence={flux.confidence} note={flux.note} />
+                </div>
+                <p className="flex flex-wrap items-center gap-1.5 text-sm" style={{ color: "var(--text-muted)" }}>
+                  {t.craft.convertsFrom}
+                  {fromTag && <ElementIcon tag={fromTag} size={16} />}
+                  <span style={{ color: "var(--text)" }}>{locale === "fr" ? flux.fromTagsFr : flux.fromTagsEn}</span>
+                  {t.craft.convertsTo}
+                  <ElementIcon tag={flux.toTag} size={16} />
+                  <span style={{ color: "var(--chaos-bright)" }}>{locale === "fr" ? flux.toTagFr : flux.toTagEn}</span>
+                </p>
               </div>
-              <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                {t.craft.convertsFrom} <span style={{ color: "var(--text)" }}>{locale === "fr" ? flux.fromTagsFr : flux.fromTagsEn}</span>{" "}
-                {t.craft.convertsTo} <span style={{ color: "var(--chaos-bright)" }}>{locale === "fr" ? flux.toTagFr : flux.toTagEn}</span>
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <p className="text-xs" style={{ color: "var(--text-muted)" }}>
           {t.craft.acquisition}: {locale === "fr" ? FLUX_ACQUISITION_NOTE.fr : FLUX_ACQUISITION_NOTE.en}

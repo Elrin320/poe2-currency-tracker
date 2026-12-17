@@ -2,10 +2,11 @@
 
 import { useI18n } from "@/lib/i18n/context";
 import { findAffix } from "@/lib/craft/data/affixes";
-import { findMethod } from "@/lib/craft/data/methods";
 import ConfidenceBadge from "./ConfidenceBadge";
 import RiskBadge from "./RiskBadge";
 import CostEstimate from "./CostEstimate";
+import MethodIcon, { resolveMethodDisplay } from "./MethodIcon";
+import TagIcons from "./TagIcons";
 import type { Strategy } from "@/lib/craft/types";
 
 export default function StrategyCard({ strategy }: { strategy: Strategy }) {
@@ -41,9 +42,10 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
           return (
             <span
               key={id}
-              className="border px-2 py-0.5 text-xs"
+              className="inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs"
               style={{ borderColor: "var(--border)", color: "var(--text)" }}
             >
+              <TagIcons tags={affix.tags} size={13} max={3} />
               {locale === "fr" ? affix.nameFr : affix.nameEn}
             </span>
           );
@@ -52,7 +54,7 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
 
       <ol className="space-y-3">
         {strategy.steps.map((step, i) => {
-          const method = findMethod(step.methodId);
+          const methodDisplay = resolveMethodDisplay(step.methodId, locale);
           const goal = locale === "fr" ? step.goalFr : step.goalEn;
           const alt = locale === "fr" ? step.alternativeFr : step.alternativeEn;
           return (
@@ -61,15 +63,15 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
                 <span className="text-xs font-semibold" style={{ color: "var(--bronze-bright)" }}>
                   {t.craft.step} {i + 1}
                 </span>
+                <MethodIcon id={step.methodId} size={20} />
                 <span className="text-sm font-medium" style={{ color: "var(--text)" }}>
-                  {method ? (locale === "fr" ? method.nameFr : method.nameEn) : step.methodId}
+                  {methodDisplay.name}
                 </span>
                 {step.omenIds?.map((omenId) => {
-                  const omen = findMethod(omenId);
-                  if (!omen) return null;
+                  const omenDisplay = resolveMethodDisplay(omenId, locale);
                   return (
-                    <span key={omenId} className="text-xs" style={{ color: "var(--oxide-bright)" }}>
-                      + {locale === "fr" ? omen.nameFr : omen.nameEn}
+                    <span key={omenId} className="inline-flex items-center gap-1 text-xs" style={{ color: "var(--oxide-bright)" }}>
+                      + <MethodIcon id={omenId} size={16} /> {omenDisplay.name}
                     </span>
                   );
                 })}

@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { useCurrencies } from "@/lib/hooks/useCurrencies";
 import { benchmarkValue, formatValue } from "@/components/BenchmarkValues";
 import CurrencyIcon from "@/components/CurrencyIcon";
+import MethodIcon, { resolveMethodDisplay } from "./MethodIcon";
 import { estimateCurrencyCounts } from "@/lib/craft/engine";
 import type { Strategy } from "@/lib/craft/types";
 
@@ -33,10 +34,20 @@ export default function CostEstimate({ strategy }: { strategy: Strategy }) {
   }
 
   return (
-    <div className="panel-cut-sm p-4 space-y-2" style={{ background: "var(--bg-panel)" }}>
+    <div className="panel-cut-sm p-4 space-y-3" style={{ background: "var(--bg-panel)" }}>
       <div className="text-xs uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
         {t.craft.estimatedCost}
       </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        {Object.entries(counts).map(([currencyId, qty]) => (
+          <span key={currencyId} className="inline-flex items-center gap-1.5 text-sm" style={{ color: "var(--text)" }}>
+            <MethodIcon id={currencyId} size={22} />
+            <span style={{ color: "var(--text-muted)" }}>×{qty}</span>
+          </span>
+        ))}
+      </div>
+
       {hasAnyPrice ? (
         <div className="flex items-center gap-2">
           <CurrencyIcon src={rows.find((r) => r.id === "chaos")?.icon ?? null} alt="Chaos Orb" size={18} />
@@ -52,7 +63,7 @@ export default function CostEstimate({ strategy }: { strategy: Strategy }) {
       )}
       {untracked.length > 0 && (
         <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-          {t.craft.untrackedCurrencies}: {untracked.join(", ")}
+          {t.craft.untrackedCurrencies}: {untracked.map((id) => resolveMethodDisplay(id, locale).name).join(", ")}
         </div>
       )}
     </div>

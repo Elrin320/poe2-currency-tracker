@@ -9,6 +9,7 @@ import { planFromMods } from "@/lib/craft/engine";
 import StrategyCard from "@/components/craft/StrategyCard";
 import StrategyCardCompact from "@/components/craft/StrategyCardCompact";
 import MechanicsSuggestions from "@/components/craft/MechanicsSuggestions";
+import TagIcons from "@/components/craft/TagIcons";
 import type { Mod } from "@/lib/craft/types";
 
 const ITEM_CLASSES = allItemClasses();
@@ -143,6 +144,7 @@ export default function PlannerPage() {
                     >
                       {m.kind === "prefix" ? t.craft.search.prefixLabel : t.craft.search.suffixLabel}
                     </span>
+                    <TagIcons tags={m.tags} size={15} />
                     <span className="font-medium" style={{ color: "var(--text)" }}>
                       {m.name}
                     </span>
@@ -219,6 +221,7 @@ export default function PlannerPage() {
                 }}
                 title={m.statText}
               >
+                <TagIcons tags={m.tags} size={13} max={3} />
                 {m.name}
                 <button
                   onClick={() => removeMod(m.id)}
