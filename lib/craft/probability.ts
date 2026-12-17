@@ -80,13 +80,17 @@ export function estimateRandomRollRange(
 
 // Classifies an already-computed estimate into this project's existing
 // low/medium/high risk vocabulary, so a step's risk badge can never
-// contradict its own probability badge (e.g. "high risk" next to "100%").
-// `fallback` is used when there's no estimate to classify from (a
-// guaranteed step, or a kind/class with no known mods at all) -- in that
-// case the caller's own heuristic (how many total targets are in the plan)
-// still decides. The thresholds are a display choice, not a claim about the
-// game: they only sort our own already-labelled estimate into a badge
-// colour, nothing more.
+// contradict its own probability badge (e.g. "high risk" next to a visible
+// "100%"). Takes the BEST-case (optimistic) figure deliberately: when a step
+// shows 100% anywhere -- even as the top of a range -- its risk can't read
+// "high", because the number on screen says otherwise. The worst-case bound
+// still shows in the range itself when there is one; this only decides the
+// badge colour, not the numbers. `fallback` is used when there's no
+// estimate to classify from (a guaranteed step, or a kind/class with no
+// known mods at all) -- in that case the caller's own heuristic (how many
+// total targets are in the plan) still decides. The thresholds are a
+// display choice, not a claim about the game: they only sort our own
+// already-labelled estimate into a badge colour, nothing more.
 export function riskFromProbability(fallback: RiskLevel, probability?: number): RiskLevel {
   if (typeof probability !== "number") return fallback;
   if (probability >= 0.34) return "low";

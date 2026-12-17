@@ -103,7 +103,7 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
       omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
       goalEn: `Add "${affix.nameEn}" with ${i === 0 ? "a plain Exalted Orb" : "a homogenising Exalted Orb, pulling toward tags already present"}.`,
       goalFr: `Ajouter « ${affix.nameFr} » avec ${i === 0 ? "une Orbe Exaltée simple" : "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents"}.`,
-      risk: riskFromProbability(targets.length > 2 ? "high" : "medium", range?.worst.probability),
+      risk: riskFromProbability(targets.length > 2 ? "high" : "medium", range?.best.probability),
       alternativeEn: isLast
         ? "If the wrong modifier lands instead, Annul it (ideally with a directional Omen) and try again."
         : undefined,
@@ -239,7 +239,7 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
       omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
       goalEn: `Add "${m.name}" (${m.statText}) with ${i === 0 ? "a plain Exalted Orb" : "a homogenising Exalted Orb, pulling toward tags already present"}.`,
       goalFr: `Ajouter « ${m.name} » (${m.statText}) avec ${i === 0 ? "une Orbe Exaltée simple" : "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents"}.`,
-      risk: riskFromProbability(mods.length > 2 ? "high" : "medium", range?.worst.probability),
+      risk: riskFromProbability(mods.length > 2 ? "high" : "medium", range?.best.probability),
       alternativeEn: isLast
         ? "If the wrong modifier lands instead, Annul it (ideally with a directional Omen) and try again."
         : undefined,
