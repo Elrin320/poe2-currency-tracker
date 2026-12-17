@@ -88,6 +88,7 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
     risk: "low",
     alternativeEn: "If no Essence targets this exact modifier, substitute an Alteration-spam-then-Regal approach instead.",
     alternativeFr: "Si aucune Essence ne cible cet affixe précis, substituer une approche Altération-puis-Royale.",
+    guaranteed: true,
   });
 
   rest.forEach((affix, i) => {
@@ -122,6 +123,7 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
       risk: "low",
       alternativeEn: "Optional -- only worth the currency if you plan to keep gambling on the item afterward.",
       alternativeFr: "Optionnel -- ne vaut la currency que si vous comptez continuer à parier sur l'objet ensuite.",
+      guaranteed: true,
     });
   }
 
@@ -221,6 +223,7 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
       risk: "medium",
       alternativeEn: "If no Essence targets this modifier, use Alteration Orbs to spam Magic prefixes/suffixes until it rolls, then Regal Orb to Rare.",
       alternativeFr: "Si aucune Essence ne cible ce mod, utiliser des Orbes d'Altération pour faire défiler les préfixes/suffixes Magiques jusqu'à l'obtenir, puis une Orbe Régale pour passer Rare.",
+      guaranteed: true,
     });
   }
 
@@ -254,6 +257,7 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
       risk: "low",
       alternativeEn: "Optional -- only worth the currency if you plan to keep gambling on the item afterward.",
       alternativeFr: "Optionnel -- ne vaut la currency que si vous comptez continuer à parier sur l'objet ensuite.",
+      guaranteed: true,
     });
   }
 

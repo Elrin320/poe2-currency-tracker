@@ -132,6 +132,15 @@ export interface StrategyStep {
   // (Essence, Fracturing, Alloy, Flux, etc.).
   estimatedProbability?: number; // 0..1
   probabilityPoolSize?: number; // how many known mods the estimate divides by
+  // True for a step that isn't a dice roll at all (an Essence locking in its
+  // guaranteed mod type, a Fracturing Orb locking in a mod already present) --
+  // shown in the UI as its own "guaranteed" indicator rather than a percentage,
+  // so every step in a plan shows *some* success indicator, not just the
+  // random-roll ones. Still caveated per-step (goalEn/alternativeEn already
+  // note when the match itself isn't certain, e.g. "if an Essence exists for
+  // this mod") -- "guaranteed" describes the mechanic, not a promise that the
+  // prerequisite currency exists.
+  guaranteed?: boolean;
 }
 
 export type StrategyTier = "economic" | "balanced" | "god-roll";

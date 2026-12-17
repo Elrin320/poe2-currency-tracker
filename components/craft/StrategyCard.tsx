@@ -8,6 +8,7 @@ import CostEstimate from "./CostEstimate";
 import MethodIcon, { resolveMethodDisplay } from "./MethodIcon";
 import TagIcons from "./TagIcons";
 import ProbabilityBadge from "./ProbabilityBadge";
+import GuaranteedBadge from "./GuaranteedBadge";
 import OverallSuccessEstimate from "./OverallSuccessEstimate";
 import type { Strategy } from "@/lib/craft/types";
 
@@ -103,9 +104,11 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
                     {alt}
                   </p>
                 )}
-                {typeof step.estimatedProbability === "number" && typeof step.probabilityPoolSize === "number" && (
+                {typeof step.estimatedProbability === "number" && typeof step.probabilityPoolSize === "number" ? (
                   <ProbabilityBadge probability={step.estimatedProbability} poolSize={step.probabilityPoolSize} />
-                )}
+                ) : step.guaranteed ? (
+                  <GuaranteedBadge />
+                ) : null}
               </div>
             </li>
           );

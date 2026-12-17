@@ -93,6 +93,8 @@ export interface Dictionary {
       overallLabel: string;
       overallCaveat: string;
       overallPartial: string;
+      guaranteedBadge: string;
+      guaranteedCaveat: string;
     };
     search: {
       chooseClass: string;
@@ -234,6 +236,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         overallLabel: "Chance de réussite estimée (du premier coup)",
         overallCaveat: "Cumul des étapes aléatoires ci-dessous sous l'hypothèse de poids égal -- ce n'est pas la probabilité réelle du jeu. Un coup raté se retente généralement (pour de la currency en plus), ce chiffre n'est donc pas « l'objet est inatteignable » mais « ça se passe comme prévu dès le premier essai ».",
         overallPartial: "Estimation partielle : certaines étapes n'ont pas pu être chiffrées et ne sont pas incluses dans ce total.",
+        guaranteedBadge: "garanti",
+        guaranteedCaveat: "Pas un tirage au hasard : ce type d'action verrouille le résultat voulu dès qu'elle réussit -- sous réserve que la currency nécessaire (Essence correspondante, mod déjà présent...) soit disponible.",
       },
       search: {
         chooseClass: "1. Choisir une classe d'objet",
@@ -372,6 +376,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         overallLabel: "Estimated odds of success (first try)",
         overallCaveat: "The product of the random steps below, under the equal-weight assumption -- not the game's real probability. A missed roll can usually be retried (for more currency), so this isn't \"the item is unreachable,\" it's \"everything lands exactly as planned on the first attempt.\"",
         overallPartial: "Partial estimate: some steps couldn't be scored and aren't included in this total.",
+        guaranteedBadge: "guaranteed",
+        guaranteedCaveat: "Not a dice roll: this kind of action locks in the intended outcome as soon as it succeeds -- provided the currency it needs (a matching Essence, a mod already present...) is actually available.",
       },
       search: {
         chooseClass: "1. Choose an item class",
