@@ -3,7 +3,7 @@ import { findBase } from "./data/bases";
 import { findMethod } from "./data/methods";
 import { STRATEGIES } from "./data/strategies";
 import { ALLOY_VARIANTS, FLUX_VARIANTS } from "./data/alloys";
-import type { AlloyVariant, Affix, FluxVariant, ItemBase, RiskLevel, Strategy } from "./types";
+import type { AlloyVariant, Affix, FluxVariant, ItemBase, Mod, RiskLevel, Strategy } from "./types";
 
 // The planner is deliberately rule-based, not a probability simulator: the
 // research behind this project found no verified mod-weight data source for
@@ -27,8 +27,8 @@ export interface PlannerResult {
 // around confidently -- see alloys.ts), but when one plausibly matches a
 // target affix on the right slot, it's surfaced as an advisory alternative
 // rather than silently left out.
-function suggestAlternativeMechanics(base: ItemBase, targets: Affix[]): { alloys: AlloyVariant[]; fluxes: FluxVariant[] } {
-  const targetTags = new Set(targets.flatMap((a) => a.tags));
+function suggestAlternativeMechanicsForTags(base: ItemBase, tags: string[]): { alloys: AlloyVariant[]; fluxes: FluxVariant[] } {
+  const targetTags = new Set(tags);
 
   const alloys = ALLOY_VARIANTS.filter(
     (alloy) => alloy.slot === base.slot && alloy.tags?.some((tag) => targetTags.has(tag))
@@ -37,6 +37,10 @@ function suggestAlternativeMechanics(base: ItemBase, targets: Affix[]): { alloys
   const fluxes = FLUX_VARIANTS.filter((flux) => targetTags.has(flux.toTag));
 
   return { alloys, fluxes };
+}
+
+function suggestAlternativeMechanics(base: ItemBase, targets: Affix[]): { alloys: AlloyVariant[]; fluxes: FluxVariant[] } {
+  return suggestAlternativeMechanicsForTags(base, targets.flatMap((a) => a.tags));
 }
 
 export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResult {
@@ -133,6 +137,125 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
   const { alloys, fluxes } = suggestAlternativeMechanics(base, targets);
 
   return { matchedStrategy: null, generated, alloySuggestions: alloys, fluxSuggestions: fluxes };
+}
+
+// --- Free-text / search-driven planning --------------------------------
+// The curated planCraft() above only understands the ~40 hand-picked
+// Affix entries. This section powers the redesigned planner: the player
+// searches the real Mod database (mods.ts, sourced from DaOpa's PoE2
+// Database) for whatever stats they actually want, on whatever base they
+// typed in, and this still produces an honest, never-fabricated plan plus
+// pointers to any hand-written guide that's a reasonable match.
+
+export interface FreeformPlannerResult {
+  relatedStrategies: Strategy[];
+  generated: Strategy;
+  alloySuggestions: AlloyVariant[];
+  fluxSuggestions: FluxVariant[];
+}
+
+// Surfaces curated guides for this base whose own target affixes share tags
+// with what the player is searching for, even on a partial/non-exact match --
+// a hand-verified guide beats a generated heuristic whenever it's a
+// reasonable fit, so this is checked before falling back to a generic plan.
+export function findRelatedGuides(baseId: string, tags: string[]): Strategy[] {
+  const tagSet = new Set(tags);
+  if (tagSet.size === 0) return [];
+
+  const scored = STRATEGIES.filter((s) => s.baseId === baseId)
+    .map((s) => {
+      const strategyTags = new Set(
+        s.targetAffixIds.map((id) => findAffix(id)).filter((a): a is Affix => Boolean(a)).flatMap((a) => a.tags)
+      );
+      const overlap = [...tagSet].filter((t) => strategyTags.has(t)).length;
+      return { strategy: s, overlap };
+    })
+    .filter((x) => x.overlap > 0)
+    .sort((a, b) => b.overlap - a.overlap);
+
+  return scored.slice(0, 3).map((x) => x.strategy);
+}
+
+// Builds a generic, never-fabricated plan from an arbitrary set of real Mods
+// (found via mods.ts search), for a base that may or may not be one of the
+// curated ITEM_BASES. Mirrors planCraft's own heuristic (guarantee one mod
+// via Essence, chase the rest with Exalted Orbs and homogenising Omens,
+// Fracture once 3+ targets are present) but can't lean on hand-assigned
+// rarity (Mod has none), so it orders prefixes before suffixes instead and
+// is explicit that the exact Essence/Omen match for any given mod hasn't
+// been individually verified.
+export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult {
+  const base = findBase(baseId);
+  const tags = Array.from(new Set(mods.flatMap((m) => m.tags)));
+  const related = findRelatedGuides(baseId, tags);
+
+  const ordered = [...mods].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "prefix" ? -1 : 1));
+  const [first, ...rest] = ordered;
+
+  const steps: Strategy["steps"] = [];
+
+  if (first) {
+    steps.push({
+      methodId: "essence-normal",
+      goalEn: `Look for an Essence matching "${first.name}" (${first.statText}) and use it on a Magic base, upgrading it to Rare. Not every modifier has a matching Essence -- verify one exists for this exact mod before committing currency.`,
+      goalFr: `Chercher une Essence correspondant à « ${first.name} » (${first.statText}) et l'utiliser sur une base Magique pour la faire passer Rare. Toutes les modifications n'ont pas d'Essence correspondante -- vérifiez qu'une Essence existe pour ce mod précis avant d'investir de la currency.`,
+      risk: "medium",
+      alternativeEn: "If no Essence targets this modifier, use Alteration Orbs to spam Magic prefixes/suffixes until it rolls, then Regal Orb to Rare.",
+      alternativeFr: "Si aucune Essence ne cible ce mod, utiliser des Orbes d'Altération pour faire défiler les préfixes/suffixes Magiques jusqu'à l'obtenir, puis une Orbe Régale pour passer Rare.",
+    });
+  }
+
+  rest.forEach((m, i) => {
+    const isLast = i === rest.length - 1;
+    steps.push({
+      methodId: "exalted",
+      omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
+      goalEn: `Add "${m.name}" (${m.statText}) with ${i === 0 ? "a plain Exalted Orb" : "a homogenising Exalted Orb, pulling toward tags already present"}.`,
+      goalFr: `Ajouter « ${m.name} » (${m.statText}) avec ${i === 0 ? "une Orbe Exaltée simple" : "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents"}.`,
+      risk: mods.length > 2 ? "high" : "medium",
+      alternativeEn: isLast
+        ? "If the wrong modifier lands instead, Annul it (ideally with a directional Omen) and try again."
+        : undefined,
+      alternativeFr: isLast
+        ? "Si le mauvais affixe apparaît à la place, l'annuler (idéalement avec un Augure directionnel) et retenter."
+        : undefined,
+    });
+  });
+
+  if (mods.length >= 3) {
+    steps.push({
+      methodId: "fracturing-orb",
+      goalEn: "Once all target modifiers are present at an acceptable tier, Fracture the best one so it can never be lost to further gambling.",
+      goalFr: "Une fois tous les affixes cibles présents à un palier acceptable, fracturer le meilleur pour qu'il ne puisse plus jamais être perdu lors d'un pari ultérieur.",
+      risk: "low",
+      alternativeEn: "Optional -- only worth the currency if you plan to keep gambling on the item afterward.",
+      alternativeFr: "Optionnel -- ne vaut la currency que si vous comptez continuer à parier sur l'objet ensuite.",
+    });
+  }
+
+  const overallRisk: RiskLevel = mods.length >= 3 ? "high" : mods.length === 2 ? "medium" : "low";
+  const names = mods.map((m) => m.name).join(" + ");
+
+  const generated: Strategy = {
+    id: `freeform-${baseId}-${mods.map((m) => m.id).join("-")}`,
+    baseId,
+    targetAffixIds: [],
+    tier: "balanced",
+    titleEn: `Custom plan: ${names}`,
+    titleFr: `Plan sur mesure : ${names}`,
+    summaryEn: "Generated from your own search over the real modifier database -- no hand-written guide exists yet for this exact combination, and the Essence/Omen match for each modifier hasn't been individually verified.",
+    summaryFr: "Généré à partir de votre propre recherche dans la véritable base de données de modificateurs -- aucun guide rédigé n'existe encore pour cette combinaison exacte, et la correspondance Essence/Augure pour chaque modificateur n'a pas été vérifiée individuellement.",
+    overallRisk,
+    confidence: "uncertain",
+    note: "This plan is built from the real DaOpa modifier database (mods.ts), not invented, but the specific sequencing (which Essence, which Omen) is a generic best-practice heuristic, not a hand-verified recipe for these exact mods.",
+    steps,
+  };
+
+  const { alloys, fluxes } = base
+    ? suggestAlternativeMechanicsForTags(base, tags)
+    : { alloys: [], fluxes: [] };
+
+  return { relatedStrategies: related, generated, alloySuggestions: alloys, fluxSuggestions: fluxes };
 }
 
 // Counts how many units of each currency id a strategy consumes, one unit

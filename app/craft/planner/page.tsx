@@ -4,33 +4,71 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/context";
 import { ITEM_BASES } from "@/lib/craft/data/bases";
-import { affixesForBase } from "@/lib/craft/data/affixes";
-import { planCraft } from "@/lib/craft/engine";
+import { allItemClasses, deriveTags, searchMods } from "@/lib/craft/data/mods";
+import { planFromMods } from "@/lib/craft/engine";
 import StrategyCard from "@/components/craft/StrategyCard";
+import StrategyCardCompact from "@/components/craft/StrategyCardCompact";
 import MechanicsSuggestions from "@/components/craft/MechanicsSuggestions";
+import type { Mod } from "@/lib/craft/types";
+
+const ITEM_CLASSES = allItemClasses();
 
 export default function PlannerPage() {
-  const { t, locale } = useI18n();
-  const [baseId, setBaseId] = useState<string>(ITEM_BASES[0].id);
-  const [selectedAffixIds, setSelectedAffixIds] = useState<string[]>([]);
-  const [result, setResult] = useState<ReturnType<typeof planCraft> | null>(null);
+  const { t } = useI18n();
+  const [itemClass, setItemClass] = useState<string>(ITEM_CLASSES[0]);
+  const [query, setQuery] = useState("");
+  const [selectedMods, setSelectedMods] = useState<Mod[]>([]);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customText, setCustomText] = useState("");
+  const [result, setResult] = useState<ReturnType<typeof planFromMods> | null>(null);
 
-  const base = ITEM_BASES.find((b) => b.id === baseId) ?? ITEM_BASES[0];
-  const availableAffixes = useMemo(() => affixesForBase(base.slot), [base.slot]);
+  const base = useMemo(() => ITEM_BASES.find((b) => b.itemClass === itemClass) ?? ITEM_BASES[0], [itemClass]);
 
-  function toggleAffix(id: string) {
-    setSelectedAffixIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  }
+  const searchResults = useMemo(() => {
+    if (!query.trim()) return [];
+    return searchMods(query, itemClass)
+      .filter((m) => !selectedMods.some((s) => s.id === m.id))
+      .slice(0, 20);
+  }, [query, itemClass, selectedMods]);
 
-  function handleBaseChange(id: string) {
-    setBaseId(id);
-    setSelectedAffixIds([]);
+  function handleClassChange(nextClass: string) {
+    setItemClass(nextClass);
+    setQuery("");
+    setSelectedMods([]);
     setResult(null);
   }
 
+  function addMod(m: Mod) {
+    setSelectedMods((prev) => [...prev, m]);
+    setResult(null);
+  }
+
+  function removeMod(id: string) {
+    setSelectedMods((prev) => prev.filter((m) => m.id !== id));
+    setResult(null);
+  }
+
+  function addCustomStat() {
+    const text = customText.trim();
+    if (!text) return;
+    const custom: Mod = {
+      id: `custom-${Date.now()}`,
+      itemClass,
+      kind: "suffix",
+      name: text.length > 40 ? `${text.slice(0, 37)}...` : text,
+      statText: text,
+      tags: deriveTags(text),
+      confidence: "uncertain",
+      note: "User-entered free text, not found in the sourced mod database -- treated with extra caution in the generated plan.",
+    };
+    addMod(custom);
+    setCustomText("");
+    setCustomOpen(false);
+  }
+
   function handleBuildPlan() {
-    if (selectedAffixIds.length === 0) return;
-    setResult(planCraft(baseId, selectedAffixIds));
+    if (selectedMods.length === 0 || !base) return;
+    setResult(planFromMods(base.id, selectedMods));
   }
 
   return (
@@ -47,59 +85,157 @@ export default function PlannerPage() {
         </p>
       </div>
 
+      {/* Step 1: item class */}
       <div className="panel-cut p-5 space-y-3" style={{ background: "var(--bg-panel)" }}>
         <h2 className="text-sm font-semibold" style={{ color: "var(--text)" }}>
-          {t.craft.chooseBase}
+          {t.craft.search.chooseClass}
         </h2>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {ITEM_BASES.map((b) => (
+        <div className="flex flex-wrap gap-2">
+          {ITEM_CLASSES.map((cls) => (
             <button
-              key={b.id}
-              onClick={() => handleBaseChange(b.id)}
-              className="text-left border px-3 py-2 input-cut transition-colors"
+              key={cls}
+              onClick={() => handleClassChange(cls)}
+              className="border px-3 py-1.5 text-sm transition-colors"
               style={{
-                borderColor: b.id === baseId ? "var(--bronze-bright)" : "var(--border)",
-                background: b.id === baseId ? "var(--bg-panel-raised)" : "transparent",
+                borderColor: cls === itemClass ? "var(--bronze-bright)" : "var(--border)",
+                background: cls === itemClass ? "var(--bg-panel-raised)" : "transparent",
                 color: "var(--text)",
               }}
             >
-              <div className="text-sm font-medium">{locale === "fr" ? b.nameFr : b.nameEn}</div>
-              <div className="text-xs" style={{ color: "var(--text-muted)" }}>
-                {locale === "fr" ? b.descriptionFr : b.descriptionEn}
-              </div>
+              {cls}
             </button>
           ))}
         </div>
       </div>
 
+      {/* Step 2: free-text mod search */}
       <div className="panel-cut p-5 space-y-3" style={{ background: "var(--bg-panel)" }}>
         <h2 className="text-sm font-semibold" style={{ color: "var(--text)" }}>
-          {t.craft.chooseAffixes}
+          {t.craft.search.searchLabel}
         </h2>
-        <div className="flex flex-wrap gap-2">
-          {availableAffixes.map((a) => {
-            const active = selectedAffixIds.includes(a.id);
-            return (
-              <button
-                key={a.id}
-                onClick={() => toggleAffix(a.id)}
-                className="border px-3 py-1.5 text-sm transition-colors"
-                style={{
-                  borderColor: active ? "var(--chaos-bright)" : "var(--border)",
-                  background: active ? "var(--bg-panel-raised)" : "transparent",
-                  color: active ? "var(--chaos-bright)" : "var(--text)",
-                }}
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t.craft.search.searchPlaceholder}
+          className="input-cut w-full border px-3 py-2 text-sm"
+          style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
+        />
+
+        {query.trim() && (
+          <div className="space-y-1.5 max-h-80 overflow-y-auto">
+            {searchResults.length === 0 && (
+              <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                {t.craft.search.noResults}
+              </p>
+            )}
+            {searchResults.map((m) => (
+              <div
+                key={m.id}
+                className="flex items-center justify-between gap-3 border px-3 py-2 text-sm"
+                style={{ borderColor: "var(--border)" }}
               >
-                {locale === "fr" ? a.nameFr : a.nameEn}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="text-[10px] uppercase px-1.5 py-0.5"
+                      style={{ background: "var(--bg-panel-raised)", color: "var(--text-muted)" }}
+                    >
+                      {m.kind === "prefix" ? t.craft.search.prefixLabel : t.craft.search.suffixLabel}
+                    </span>
+                    <span className="font-medium" style={{ color: "var(--text)" }}>
+                      {m.name}
+                    </span>
+                  </div>
+                  <div className="text-xs truncate" style={{ color: "var(--text-muted)" }}>
+                    {m.statText}
+                  </div>
+                </div>
+                <button
+                  onClick={() => addMod(m)}
+                  className="btn-cut shrink-0 px-3 py-1.5 text-xs font-medium"
+                  style={{ background: "var(--bronze)", color: "var(--bg)" }}
+                >
+                  {t.craft.search.addTarget}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!customOpen ? (
+          <button
+            onClick={() => setCustomOpen(true)}
+            className="text-sm underline"
+            style={{ color: "var(--oxide-bright)" }}
+          >
+            {t.craft.search.customStatButton}
+          </button>
+        ) : (
+          <div className="space-y-2 border-t pt-3" style={{ borderColor: "var(--border)" }}>
+            <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+              {t.craft.search.customStatWarning}
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={customText}
+                onChange={(e) => setCustomText(e.target.value)}
+                placeholder={t.craft.search.customStatPlaceholder}
+                className="input-cut flex-1 border px-3 py-2 text-sm"
+                style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
+              />
+              <button
+                onClick={addCustomStat}
+                disabled={!customText.trim()}
+                className="btn-cut px-3 py-2 text-xs font-medium disabled:opacity-40"
+                style={{ background: "var(--oxide)", color: "var(--bg)" }}
+              >
+                {t.craft.search.customStatAdd}
               </button>
-            );
-          })}
-        </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Step 3: selected targets */}
+      <div className="panel-cut p-5 space-y-3" style={{ background: "var(--bg-panel)" }}>
+        <h2 className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+          {t.craft.search.selectedTargets}
+        </h2>
+        {selectedMods.length === 0 ? (
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+            {t.craft.search.noTargetsYet}
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {selectedMods.map((m) => (
+              <span
+                key={m.id}
+                className="flex items-center gap-2 border px-3 py-1.5 text-sm"
+                style={{
+                  borderColor: m.confidence === "uncertain" ? "var(--oxide-bright)" : "var(--chaos-bright)",
+                  color: "var(--text)",
+                }}
+                title={m.statText}
+              >
+                {m.name}
+                <button
+                  onClick={() => removeMod(m.id)}
+                  aria-label={t.craft.search.remove}
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <button
         onClick={handleBuildPlan}
-        disabled={selectedAffixIds.length === 0}
+        disabled={selectedMods.length === 0}
         className="btn-cut px-6 py-3 font-medium disabled:opacity-40"
         style={{ background: "var(--bronze)", color: "var(--bg)" }}
       >
@@ -108,15 +244,29 @@ export default function PlannerPage() {
 
       {result && (
         <div className="space-y-3">
-          {result.matchedStrategy && <StrategyCard strategy={result.matchedStrategy} />}
-          {result.generated && (
-            <>
-              <div className="panel-cut-sm p-3 text-sm" style={{ background: "var(--bg-panel)", color: "var(--text-muted)", borderLeft: "3px solid var(--oxide-bright)" }}>
-                {t.craft.noStrategy} {t.craft.noStrategyHint}
+          {result.relatedStrategies.length > 0 && (
+            <div className="space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+                  {t.craft.search.relatedGuidesTitle}
+                </h3>
+                <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                  {t.craft.search.relatedGuidesIntro}
+                </p>
               </div>
-              <StrategyCard strategy={result.generated} />
-            </>
+              {result.relatedStrategies.map((s) => (
+                <StrategyCardCompact key={s.id} strategy={s} />
+              ))}
+            </div>
           )}
+
+          <div
+            className="panel-cut-sm p-3 text-sm"
+            style={{ background: "var(--bg-panel)", color: "var(--text-muted)", borderLeft: "3px solid var(--oxide-bright)" }}
+          >
+            {t.craft.generatedPlanTitle}
+          </div>
+          <StrategyCard strategy={result.generated} />
           <MechanicsSuggestions alloys={result.alloySuggestions} fluxes={result.fluxSuggestions} />
         </div>
       )}

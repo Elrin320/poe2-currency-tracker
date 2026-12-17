@@ -5,10 +5,17 @@ import type { ItemBase } from "../types";
 // research found doesn't reliably exist yet). Enough to demonstrate real
 // crafting-planner logic across weapon/armour/jewellery archetypes; more
 // bases are additive data, not an architecture change.
+//
+// Each base's `itemClass` matches the `itemClass` field used in mods.ts --
+// that's what the free-text stat search and the planner filter against,
+// since PoE2's affix pools are shared within an item class rather than
+// just a slot (a Wand and a Crossbow are both "weapon" slot but roll from
+// entirely different modifier tables).
 export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-expert-wand",
     slot: "weapon",
+    itemClass: "Wands",
     nameEn: "Expert Wand",
     nameFr: "Baguette Experte",
     descriptionEn: "A high-tier caster weapon base, commonly used for spell-damage builds.",
@@ -20,6 +27,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-advanced-body-armour-es",
     slot: "body-armour",
+    itemClass: "Body Armours",
     nameEn: "Advanced Energy Shield Body Armour",
     nameFr: "Plastron Avancé à Bouclier d'Énergie",
     descriptionEn: "A pure Energy Shield body armour base, the default pick for most caster builds.",
@@ -31,6 +39,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-advanced-boots",
     slot: "boots",
+    itemClass: "Boots",
     nameEn: "Advanced Boots",
     nameFr: "Bottes Avancées",
     descriptionEn: "A boots base used to stack movement speed, attributes and resistances.",
@@ -42,6 +51,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-onyx-amulet",
     slot: "amulet",
+    itemClass: "Amulets",
     nameEn: "Onyx Amulet",
     nameFr: "Amulette en Onyx",
     descriptionEn: "A high-tier amulet base favoured for hybrid attribute/offence rolls.",
@@ -53,6 +63,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-ornate-helmet",
     slot: "helmet",
+    itemClass: "Helmets",
     nameEn: "Ornate Helmet",
     nameFr: "Casque Orné",
     descriptionEn: "A high-tier helmet base, commonly used for Energy Shield or hybrid defence builds.",
@@ -64,6 +75,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-ornate-gloves",
     slot: "gloves",
+    itemClass: "Gloves",
     nameEn: "Ornate Gloves",
     nameFr: "Gants Ornés",
     descriptionEn: "A high-tier gloves base, used to stack attack or spell offence stats alongside defences.",
@@ -75,17 +87,20 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-reinforced-tower-shield",
     slot: "shield",
+    itemClass: "Bucklers",
     nameEn: "Reinforced Tower Shield",
     nameFr: "Bouclier-Tour Renforcé",
     descriptionEn: "A high-tier shield base offering a Spirit or Energy Shield-focused defensive roll.",
     descriptionFr: "Une base de bouclier haut de gamme offrant un roll défensif orienté Esprit ou Bouclier d'Énergie.",
     maxPrefixes: 3,
     maxSuffixes: 3,
-    confidence: "community",
+    confidence: "uncertain",
+    note: "The sourced modifier pool (mods.ts) is specifically for Bucklers -- other shield subclasses (Tower Shields, Crests) may share most of this pool but haven't been individually confirmed.",
   },
   {
     id: "base-two-stone-ring",
     slot: "ring",
+    itemClass: "Rings",
     nameEn: "Two-Stone Ring",
     nameFr: "Anneau à Deux Pierres",
     descriptionEn: "A ring base favoured for stacking elemental resistances and attributes.",
@@ -97,6 +112,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-tempered-crossbow",
     slot: "weapon",
+    itemClass: "Crossbows",
     nameEn: "Tempered Crossbow",
     nameFr: "Arbalète Trempée",
     descriptionEn: "A high-tier two-handed crossbow base, the signature ranged weapon for Mercenary-style physical/ailment builds.",
@@ -108,6 +124,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-ornate-sword",
     slot: "weapon",
+    itemClass: "One Hand Swords",
     nameEn: "Ornate Sword",
     nameFr: "Épée Ornée",
     descriptionEn: "A high-tier one-handed sword base, favoured for fast-hitting crit-focused physical builds.",
@@ -119,6 +136,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-forged-mace",
     slot: "weapon",
+    itemClass: "Two Hand Maces",
     nameEn: "Forged Mace",
     nameFr: "Masse Forgée",
     descriptionEn: "A high-tier two-handed mace base, favoured for slow, heavy-hitting Armour Break and stun builds.",
@@ -130,6 +148,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-ornate-quiver",
     slot: "quiver",
+    itemClass: "Quivers",
     nameEn: "Ornate Quiver",
     nameFr: "Carquois Orné",
     descriptionEn: "An off-hand item usable only while a Bow is equipped; it never rolls on its own without one.",
@@ -142,6 +161,7 @@ export const ITEM_BASES: ItemBase[] = [
   {
     id: "base-heavy-belt",
     slot: "belt",
+    itemClass: "Belts",
     nameEn: "Heavy Belt",
     nameFr: "Ceinture Lourde",
     descriptionEn: "A belt base used for stacking Life and flask-related suffixes.",

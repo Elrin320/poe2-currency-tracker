@@ -31,12 +31,36 @@ export type ItemSlot =
 export interface ItemBase extends Sourced {
   id: string;
   slot: ItemSlot;
+  // The game's real item class (e.g. "Wands", "Body Armours", "Crossbows").
+  // Affix pools in PoE2 are shared within an item class, not just a slot --
+  // a Wand and a Crossbow are both the "weapon" slot but roll from
+  // completely different modifier tables. Matches Mod.itemClass in mods.ts.
+  itemClass: string;
   nameEn: string;
   nameFr: string;
   descriptionEn: string;
   descriptionFr: string;
   maxPrefixes: number;
   maxSuffixes: number;
+}
+
+export type ModKind = "prefix" | "suffix";
+
+// A real modifier (affix) family, sourced from a community item-class
+// database rather than hand-picked. Deliberately flatter than Affix (no FR
+// translation, no hand-assigned rarity) because this is a much larger,
+// search-first dataset -- see mods.ts for sourcing notes and caveats per
+// item class (some suffix tables came through with garbled tier/level
+// numbers and are left undefined rather than guessed).
+export interface Mod extends Sourced {
+  id: string;
+  itemClass: string;
+  kind: ModKind;
+  name: string;
+  statText: string;
+  tiers?: number;
+  levelRange?: string;
+  tags: string[];
 }
 
 export type AffixKind = "prefix" | "suffix";

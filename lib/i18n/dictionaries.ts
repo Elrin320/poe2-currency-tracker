@@ -86,6 +86,24 @@ export interface Dictionary {
     convertsTo: string;
     suggestionsTitle: string;
     suggestionsIntro: string;
+    search: {
+      chooseClass: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      noResults: string;
+      addTarget: string;
+      remove: string;
+      selectedTargets: string;
+      customStatButton: string;
+      customStatPlaceholder: string;
+      customStatAdd: string;
+      customStatWarning: string;
+      prefixLabel: string;
+      suffixLabel: string;
+      relatedGuidesTitle: string;
+      relatedGuidesIntro: string;
+      noTargetsYet: string;
+    };
   };
 }
 
@@ -196,6 +214,24 @@ export const dictionaries: Record<Locale, Dictionary> = {
       convertsTo: "en",
       suggestionsTitle: "Mécaniques alternatives à considérer",
       suggestionsIntro: "Ces options peuvent couvrir un ou plusieurs de vos affixes visés, mais leurs données exactes sont moins vérifiées que les étapes du plan ci-dessus.",
+      search: {
+        chooseClass: "1. Choisir une classe d'objet",
+        searchLabel: "2. Rechercher les stats souhaitées",
+        searchPlaceholder: "Rechercher un mod (ex: « vie », « résistance au feu », « vitesse d'attaque »)…",
+        noResults: "Aucun mod réel ne correspond à cette recherche pour cette classe d'objet.",
+        addTarget: "Ajouter",
+        remove: "Retirer",
+        selectedTargets: "3. Stats visées",
+        customStatButton: "Je ne trouve pas ma stat — l'ajouter en texte libre",
+        customStatPlaceholder: "Décrivez la stat exacte souhaitée…",
+        customStatAdd: "Ajouter cette stat (non vérifiée)",
+        customStatWarning: "Cette stat n'a pas été trouvée dans la base de données réelle des mods -- elle sera traitée avec un niveau de confiance « incertain » et une approche générique dans le plan généré.",
+        prefixLabel: "Préfixe",
+        suffixLabel: "Suffixe",
+        relatedGuidesTitle: "Guides existants proches de votre recherche",
+        relatedGuidesIntro: "Ces guides rédigés à l'avance couvrent des stats proches de celles que vous avez choisies -- ils sont plus fiables qu'un plan généré.",
+        noTargetsYet: "Ajoutez au moins une stat visée pour générer un plan.",
+      },
     },
   },
   en: {
@@ -303,6 +339,24 @@ export const dictionaries: Record<Locale, Dictionary> = {
       convertsTo: "into",
       suggestionsTitle: "Alternative Mechanics to Consider",
       suggestionsIntro: "These options may cover one or more of your target affixes, but their exact data is less verified than the plan steps above.",
+      search: {
+        chooseClass: "1. Choose an item class",
+        searchLabel: "2. Search for the stats you want",
+        searchPlaceholder: "Search for a mod (e.g. \"life\", \"fire resistance\", \"attack speed\")…",
+        noResults: "No real mod matches this search for this item class.",
+        addTarget: "Add",
+        remove: "Remove",
+        selectedTargets: "3. Target stats",
+        customStatButton: "Can't find my stat — add it as free text",
+        customStatPlaceholder: "Describe the exact stat you want…",
+        customStatAdd: "Add this stat (unverified)",
+        customStatWarning: "This stat wasn't found in the real mod database -- it will be treated with an \"uncertain\" confidence level and a generic approach in the generated plan.",
+        prefixLabel: "Prefix",
+        suffixLabel: "Suffix",
+        relatedGuidesTitle: "Existing guides close to your search",
+        relatedGuidesIntro: "These pre-written guides cover stats close to the ones you picked -- they're more reliable than a generated plan.",
+        noTargetsYet: "Add at least one target stat to generate a plan.",
+      },
     },
   },
 };
