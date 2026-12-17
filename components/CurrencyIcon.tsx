@@ -20,6 +20,15 @@ function hashString(s: string): number {
 const PALETTES: Record<string, [string, string]> = {
   "Basic Currency": ["#b08d57", "#6b5027"],
   Shards: ["#9ca3af", "#4b5563"],
+  // Crafting-Assistant-specific buckets (see components/craft/MethodIcon.tsx)
+  // -- distinct hues per mechanic so a row of generated badges (most craft
+  // methods have no real hotlinked art yet) still reads at a glance instead
+  // of all looking like the same dull circle.
+  Essence: ["#9b7fd4", "#4a3878"],
+  Omen: ["#5fa8d4", "#255272"],
+  Alloy: ["#d6904a", "#7a4418"],
+  Flux: ["#4fbfae", "#1f6459"],
+  Fracturing: ["#d9c257", "#746519"],
   Other: ["#9c4330", "#4a1f16"],
 };
 

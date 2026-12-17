@@ -52,40 +52,54 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
         })}
       </div>
 
-      <ol className="space-y-3">
+      <ol className="space-y-2">
         {strategy.steps.map((step, i) => {
           const methodDisplay = resolveMethodDisplay(step.methodId, locale);
           const goal = locale === "fr" ? step.goalFr : step.goalEn;
           const alt = locale === "fr" ? step.alternativeFr : step.alternativeEn;
           return (
-            <li key={i} className="border-l-2 pl-3" style={{ borderColor: "var(--border-bright)" }}>
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-xs font-semibold" style={{ color: "var(--bronze-bright)" }}>
-                  {t.craft.step} {i + 1}
-                </span>
-                <MethodIcon id={step.methodId} size={20} />
-                <span className="text-sm font-medium" style={{ color: "var(--text)" }}>
-                  {methodDisplay.name}
-                </span>
-                {step.omenIds?.map((omenId) => {
-                  const omenDisplay = resolveMethodDisplay(omenId, locale);
-                  return (
-                    <span key={omenId} className="inline-flex items-center gap-1 text-xs" style={{ color: "var(--oxide-bright)" }}>
-                      + <MethodIcon id={omenId} size={16} /> {omenDisplay.name}
-                    </span>
-                  );
-                })}
-                <RiskBadge risk={step.risk} />
-              </div>
-              <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                {goal}
-              </p>
-              {alt && (
-                <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-                  <span style={{ color: "var(--bronze-bright)" }}>{t.craft.alternative}: </span>
-                  {alt}
+            <li
+              key={i}
+              className="flex gap-3 p-3"
+              style={{ background: "var(--bg-panel-raised)", borderLeft: "3px solid var(--border-bright)" }}
+            >
+              <span
+                aria-label={`${t.craft.step} ${i + 1}`}
+                className="flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-bold"
+                style={{ background: "var(--bronze)", color: "var(--bg)", borderRadius: "999px" }}
+              >
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <MethodIcon id={step.methodId} size={26} />
+                  <span className="text-sm font-medium" style={{ color: "var(--text)" }}>
+                    {methodDisplay.name}
+                  </span>
+                  {step.omenIds?.map((omenId) => {
+                    const omenDisplay = resolveMethodDisplay(omenId, locale);
+                    return (
+                      <span
+                        key={omenId}
+                        className="inline-flex items-center gap-1 text-xs"
+                        style={{ color: "var(--oxide-bright)" }}
+                      >
+                        + <MethodIcon id={omenId} size={20} /> {omenDisplay.name}
+                      </span>
+                    );
+                  })}
+                  <RiskBadge risk={step.risk} />
+                </div>
+                <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                  {goal}
                 </p>
-              )}
+                {alt && (
+                  <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                    <span style={{ color: "var(--bronze-bright)" }}>{t.craft.alternative}: </span>
+                    {alt}
+                  </p>
+                )}
+              </div>
             </li>
           );
         })}
