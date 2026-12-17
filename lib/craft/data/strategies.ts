@@ -174,6 +174,113 @@ export const STRATEGIES: Strategy[] = [
   },
 ];
 
+STRATEGIES.push(
+  {
+    id: "strategy-boots-flux-conversion",
+    baseId: "base-advanced-boots",
+    targetAffixIds: ["affix-fire-res"],
+    tier: "economic",
+    titleEn: "Already have Cold/Lightning Res boots? Convert instead of re-rolling",
+    titleFr: "Déjà des bottes avec Résistance au Froid/Foudre ? Convertir plutôt que relancer",
+    summaryEn:
+      "If a Magic or Rare item already rolled an unwanted Cold or Lightning Resistance modifier, a matching Flux can convert it directly to Fire Resistance -- far cheaper than scrapping the item and starting over.",
+    summaryFr:
+      "Si un objet Magique ou Rare a déjà un affixe de Résistance au Froid ou à la Foudre indésirable, un Flux correspondant peut le convertir directement en Résistance au Feu -- bien moins cher que d'abandonner l'objet pour recommencer.",
+    overallRisk: "low",
+    confidence: "community",
+    note: "Relies on the Flux mechanic -- see its confidence note: scope (single random modifier) is confirmed in the 1.0.0 patch notes, exact element pairs come from cross-checked community item pages.",
+    steps: [
+      {
+        methodId: "flux",
+        goalEn: "Apply Blazing Flux to transform the existing Cold or Lightning Resistance modifier into Fire Resistance.",
+        goalFr: "Appliquer un Flux Ardent pour transformer l'affixe de Résistance au Froid ou à la Foudre existant en Résistance au Feu.",
+        risk: "low",
+        alternativeEn: "If the item has no matching modifier to convert yet, use the balanced Essence approach instead to add Fire Resistance directly.",
+        alternativeFr: "Si l'objet n'a pas encore d'affixe correspondant à convertir, utiliser plutôt l'approche équilibrée par Essence pour ajouter directement la Résistance au Feu.",
+      },
+    ],
+  },
+  {
+    id: "strategy-gloves-attack-spell-hybrid",
+    baseId: "base-ornate-gloves",
+    targetAffixIds: ["affix-attack-speed", "affix-gloves-spell-damage"],
+    tier: "balanced",
+    titleEn: "Attack Speed + Spell Damage Gloves (hybrid, balanced)",
+    titleFr: "Gants Vitesse d'Attaque + Dégâts des Sorts (hybride, équilibré)",
+    summaryEn: "Guarantee the prefix (Spell Damage) via Essence first, then chase the suffix (Attack Speed) with a directional Exalted Orb.",
+    summaryFr: "Garantir d'abord le préfixe (Dégâts des Sorts) via Essence, puis viser le suffixe (Vitesse d'Attaque) avec une Orbe Exaltée directionnelle.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Guarantee Spell Damage via a matching Essence on a Magic gloves base.",
+        goalFr: "Garantir les Dégâts des Sorts via une Essence correspondante sur une base de gants Magique.",
+        risk: "low",
+      },
+      {
+        methodId: "exalted",
+        omenIds: ["omen-dextral-exaltation"],
+        goalEn: "Force the suffix slot with a directional Exalted Orb to add Attack Speed.",
+        goalFr: "Forcer l'emplacement de suffixe avec une Orbe Exaltée directionnelle pour ajouter la Vitesse d'Attaque.",
+        risk: "medium",
+        alternativeEn: "An Alloy that happens to fix the exact modifier you want (see the Alloy reference list) can substitute for the Exalted Orb step, but confirm its current effect in-game first -- the data is only partially verified for 1.0.0.",
+        alternativeFr: "Un Alliage qui fixe précisément l'affixe voulu (voir la liste de référence des Alliages) peut remplacer l'étape d'Orbe Exaltée, mais vérifiez son effet actuel en jeu d'abord -- les données ne sont que partiellement vérifiées pour la 1.0.0.",
+      },
+    ],
+  },
+  {
+    id: "strategy-shield-spirit-es",
+    baseId: "base-reinforced-tower-shield",
+    targetAffixIds: ["affix-spirit", "affix-shield-es"],
+    tier: "balanced",
+    titleEn: "Spirit + Energy Shield Shield (balanced)",
+    titleFr: "Bouclier Esprit + Bouclier d'Énergie (équilibré)",
+    summaryEn: "Guarantee Spirit via Essence (it competes with fewer prefixes on this base), then chase Energy Shield with a plain Exalted Orb.",
+    summaryFr: "Garantir l'Esprit via Essence (il entre en concurrence avec moins de préfixes sur cette base), puis viser le Bouclier d'Énergie avec une Orbe Exaltée simple.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Guarantee the Spirit prefix via a matching Essence.",
+        goalFr: "Garantir le préfixe Esprit via une Essence correspondante.",
+        risk: "low",
+      },
+      {
+        methodId: "exalted",
+        goalEn: "Add the Energy Shield prefix with a plain Exalted Orb.",
+        goalFr: "Ajouter le préfixe Bouclier d'Énergie avec une Orbe Exaltée simple.",
+        risk: "medium",
+        alternativeEn: "If the open prefix fills with something unwanted instead, Annul it (ideally with Omen of Sinistral Annulment) and retry.",
+        alternativeFr: "Si l'emplacement de préfixe libre se remplit d'autre chose, l'annuler (idéalement avec l'Augure d'Annulation Sénestre) et retenter.",
+      },
+    ],
+  },
+  {
+    id: "strategy-ring-elemental-economic",
+    baseId: "base-two-stone-ring",
+    targetAffixIds: ["affix-ring-cold-res", "affix-ring-lightning-res"],
+    tier: "economic",
+    titleEn: "Dual Elemental Resistance Ring (economic)",
+    titleFr: "Anneau à Double Résistance Élémentaire (économique)",
+    summaryEn: "Both target mods are common suffixes on this base -- plain Chaos Orb spam is reasonably likely to land both without needing to guarantee either one.",
+    summaryFr: "Les deux affixes visés sont des suffixes courants sur cette base -- un spam d'Orbe Chaotique simple a de bonnes chances de réunir les deux sans avoir à en garantir un.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "chaos",
+        goalEn: "Re-roll the item's modifiers repeatedly until both Cold and Lightning Resistance appear together.",
+        goalFr: "Relancer les affixes de l'objet à répétition jusqu'à ce que Résistance au Froid et à la Foudre apparaissent ensemble.",
+        risk: "medium",
+        alternativeEn: "If one resistance keeps appearing but not the other, guarantee the missing one with an Essence instead of continuing to spam blindly.",
+        alternativeFr: "Si une résistance revient souvent mais pas l'autre, garantir celle qui manque avec une Essence plutôt que de continuer à spammer à l'aveugle.",
+      },
+    ],
+  }
+);
+
 export function strategiesForBase(baseId: string): Strategy[] {
   return STRATEGIES.filter((s) => s.baseId === baseId);
 }

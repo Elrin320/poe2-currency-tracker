@@ -288,7 +288,7 @@ export const CRAFT_METHODS: CraftMethod[] = [
     requirements: { en: "Rare item only.", fr: "Objet Rare uniquement." },
     pairsWith: ["omen-sinistral-crystallisation", "omen-dextral-crystallisation"],
     confidence: "official",
-    note: "Confirmed active in the 1.0.0 patch notes (Celestial Alloy was rebalanced). Full list of ~13 Alloy types and their exact modifiers not yet individually verified -- only a few spot-checked so far.",
+    note: "The mechanic itself (and that it's still active) is confirmed in the 1.0.0 patch notes (Celestial Alloy was rebalanced; Crystallisation Omens now explicitly also work with Alloys). The individual Alloy types -- see the reference list -- are community-datamined from patch 0.5 and not reconfirmed on 1.0.0.",
   },
   {
     id: "desecration",
@@ -325,11 +325,13 @@ export const CRAFT_METHODS: CraftMethod[] = [
     nameEn: "Flux (Chilling / Blazing / Crackling / Void)",
     nameFr: "Flux (Glacial / Ardent / Crépitant / du Néant)",
     summaryEn:
-      "Transforms a single random modifier on the item into a modifier of the Flux's matching damage type.",
-    summaryFr: "Transforme un affixe aléatoire de l'objet en un affixe du type de dégâts correspondant au Flux.",
+      "Transforms a single random Resistance modifier of a matching element on a Magic or Rare item into the Flux's own element (e.g. Chilling Flux turns a Fire or Lightning Resistance modifier into Cold Resistance). Useful for consolidating scattered resistance rolls into the one you actually need.",
+    summaryFr:
+      "Transforme un affixe de Résistance aléatoire d'un élément correspondant, sur un objet Magique ou Rare, en l'élément propre au Flux (ex. le Flux Glacial transforme un affixe de Résistance au Feu ou à la Foudre en Résistance au Froid). Utile pour consolider des résistances éparpillées vers celle dont on a réellement besoin.",
     currencyCost: ["flux"],
-    confidence: "uncertain",
-    note: "Only just discovered in the 1.0.0 patch notes (which changed them to affect a single modifier rather than several) -- full mechanic, acquisition and cost not yet researched in detail.",
+    requirements: { en: "Magic or Rare item with at least one matching Resistance modifier.", fr: "Objet Magique ou Rare avec au moins un affixe de Résistance correspondant." },
+    confidence: "community",
+    note: "The 1.0.0 patch notes confirm the scope changed to a single random modifier (previously it could affect several at once); the exact per-Flux element pairs come from current community item pages, cross-checked against each other, not from the official patch notes text itself.",
   },
 ];
 

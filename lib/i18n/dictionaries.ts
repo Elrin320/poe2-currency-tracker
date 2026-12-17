@@ -76,6 +76,14 @@ export interface Dictionary {
     tier: { economic: string; balanced: string; "god-roll": string };
     targets: string;
     requirements: string;
+    referenceTitle: string;
+    referenceIntro: string;
+    alloysTitle: string;
+    fluxesTitle: string;
+    acquisition: string;
+    slot: string;
+    convertsFrom: string;
+    convertsTo: string;
   };
 }
 
@@ -176,6 +184,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       tier: { economic: "Économique", balanced: "Équilibré", "god-roll": "God Roll" },
       targets: "Affixes visés",
       requirements: "Prérequis",
+      referenceTitle: "Référence des mécaniques avancées",
+      referenceIntro: "Alliages et Flux : des mécaniques réelles de la 1.0, avec un niveau de confiance honnête sur chaque donnée.",
+      alloysTitle: "Alliages",
+      fluxesTitle: "Flux",
+      acquisition: "Acquisition",
+      slot: "Emplacement",
+      convertsFrom: "Convertit",
+      convertsTo: "en",
     },
   },
   en: {
@@ -273,6 +289,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       tier: { economic: "Economic", balanced: "Balanced", "god-roll": "God Roll" },
       targets: "Target affixes",
       requirements: "Requirements",
+      referenceTitle: "Advanced Mechanics Reference",
+      referenceIntro: "Alloys and Fluxes: real 1.0 mechanics, each with an honest confidence level on the data.",
+      alloysTitle: "Alloys",
+      fluxesTitle: "Fluxes",
+      acquisition: "Acquisition",
+      slot: "Slot",
+      convertsFrom: "Converts",
+      convertsTo: "into",
     },
   },
 };

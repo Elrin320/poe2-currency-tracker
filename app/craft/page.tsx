@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/context";
+import MechanicsReference from "@/components/craft/MechanicsReference";
 
 export default function CraftLandingPage() {
   const { t } = useI18n();
@@ -48,6 +49,8 @@ export default function CraftLandingPage() {
           </div>
         </Link>
       </div>
+
+      <MechanicsReference />
     </div>
   );
 }

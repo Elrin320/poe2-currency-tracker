@@ -102,6 +102,32 @@ export interface StrategyStep {
 
 export type StrategyTier = "economic" | "balanced" | "god-roll";
 
+// A specific named Alloy variant. Community-datamined sources conflict with
+// each other on several of these (even on which slot some apply to), so
+// every entry is deliberately conservative and tagged "uncertain" unless a
+// value is corroborated by more than one independent source.
+export interface AlloyVariant extends Sourced {
+  id: string;
+  nameEn: string;
+  nameFr: string;
+  slot: ItemSlot;
+  effectEn: string;
+  effectFr: string;
+}
+
+// A specific Flux (Chilling/Blazing/Crackling/Void). These transform
+// resistance (or Chaos, for Void) modifiers from one damage type to
+// another.
+export interface FluxVariant extends Sourced {
+  id: string;
+  nameEn: string;
+  nameFr: string;
+  fromTagsEn: string;
+  fromTagsFr: string;
+  toTagEn: string;
+  toTagFr: string;
+}
+
 export interface Strategy extends Sourced {
   id: string;
   baseId: string; // ItemBase.id
