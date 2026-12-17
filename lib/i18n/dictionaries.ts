@@ -2,7 +2,7 @@ export type Locale = "fr" | "en";
 
 export interface Dictionary {
   siteName: string;
-  nav: { home: string; exchange: string; database: string };
+  nav: { home: string; exchange: string; database: string; craft: string };
   home: {
     title: string;
     subtitle: string;
@@ -49,6 +49,34 @@ export interface Dictionary {
   };
   status: { live: string; stale: string; error: string };
   footer: { disclaimer: string };
+  craft: {
+    title: string;
+    subtitle: string;
+    versionNote: string;
+    ctaPlanner: string;
+    ctaGuides: string;
+    plannerTitle: string;
+    plannerIntro: string;
+    chooseBase: string;
+    chooseAffixes: string;
+    buildPlan: string;
+    guidesTitle: string;
+    guidesIntro: string;
+    noStrategy: string;
+    noStrategyHint: string;
+    generatedPlanTitle: string;
+    step: string;
+    risk: { low: string; medium: string; high: string };
+    alternative: string;
+    estimatedCost: string;
+    untrackedCurrencies: string;
+    confidence: { official: string; community: string; uncertain: string };
+    backToGuides: string;
+    backToCraft: string;
+    tier: { economic: string; balanced: string; "god-roll": string };
+    targets: string;
+    requirements: string;
+  };
 }
 
 export const dictionaries: Record<Locale, Dictionary> = {
@@ -58,6 +86,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       home: "Accueil",
       exchange: "Échange de Devises",
       database: "Base de Données",
+      craft: "Assistant de Craft",
     },
     home: {
       title: "POE 2 Currency Tracker",
@@ -114,6 +143,40 @@ export const dictionaries: Record<Locale, Dictionary> = {
       disclaimer:
         "Site communautaire non affilié à Grinding Gear Games. Les prix proviennent de poe.ninja et reflètent le marché d'échange officiel de Path of Exile 2.",
     },
+    craft: {
+      title: "Assistant de Craft",
+      subtitle:
+        "Un plan de craft pas-à-pas vers l'objet visé, basé sur les vraies mécaniques de Path of Exile 2 1.0 -- jamais sur des probabilités inventées.",
+      versionNote:
+        "Contenu vérifié contre les notes de patch officielles de la version 1.0.0 « Conquerors of Wraeclast ». Chaque mécanique affiche son niveau de confiance.",
+      ctaPlanner: "Ouvrir le planificateur",
+      ctaGuides: "Parcourir les guides",
+      plannerTitle: "Planificateur de Craft",
+      plannerIntro: "Choisissez une base d'objet et les affixes visés : le planificateur propose une séquence de craft réelle, avec coût et risque.",
+      chooseBase: "1. Choisir une base d'objet",
+      chooseAffixes: "2. Choisir les affixes visés",
+      buildPlan: "Générer le plan",
+      guidesTitle: "Bibliothèque de Guides",
+      guidesIntro: "Des stratégies de craft rédigées à l'avance pour des archétypes d'objets courants.",
+      noStrategy: "Aucun guide ne correspond encore exactement à cette combinaison.",
+      noStrategyHint: "Un plan a été généré à partir des principes de craft généraux -- voir ci-dessous.",
+      generatedPlanTitle: "Plan généré",
+      step: "Étape",
+      risk: { low: "Risque faible", medium: "Risque moyen", high: "Risque élevé" },
+      alternative: "Alternative",
+      estimatedCost: "Coût estimé",
+      untrackedCurrencies: "Currencies sans prix suivi pour le moment",
+      confidence: {
+        official: "Vérifié — notes de patch officielles",
+        community: "Confirmé par plusieurs sources communautaires",
+        uncertain: "Incertain — à vérifier en jeu",
+      },
+      backToGuides: "Retour aux guides",
+      backToCraft: "Retour à l'Assistant de Craft",
+      tier: { economic: "Économique", balanced: "Équilibré", "god-roll": "God Roll" },
+      targets: "Affixes visés",
+      requirements: "Prérequis",
+    },
   },
   en: {
     siteName: "POE 2 Currency Tracker",
@@ -121,6 +184,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       home: "Home",
       exchange: "Currency Exchange",
       database: "Database",
+      craft: "Crafting Assistant",
     },
     home: {
       title: "POE 2 Currency Tracker",
@@ -175,6 +239,40 @@ export const dictionaries: Record<Locale, Dictionary> = {
     footer: {
       disclaimer:
         "Community site, not affiliated with Grinding Gear Games. Prices come from poe.ninja and reflect Path of Exile 2's official exchange market.",
+    },
+    craft: {
+      title: "Crafting Assistant",
+      subtitle:
+        "A step-by-step crafting plan toward your target item, grounded in real Path of Exile 2 1.0 mechanics -- never invented probabilities.",
+      versionNote:
+        "Content verified against the official 1.0.0 \"Conquerors of Wraeclast\" patch notes. Every mechanic shows its confidence level.",
+      ctaPlanner: "Open the planner",
+      ctaGuides: "Browse guides",
+      plannerTitle: "Crafting Planner",
+      plannerIntro: "Pick an item base and your target affixes: the planner proposes a real crafting sequence, with cost and risk.",
+      chooseBase: "1. Choose an item base",
+      chooseAffixes: "2. Choose target affixes",
+      buildPlan: "Build the plan",
+      guidesTitle: "Guide Library",
+      guidesIntro: "Pre-written crafting strategies for common item archetypes.",
+      noStrategy: "No guide matches this exact combination yet.",
+      noStrategyHint: "A plan was generated from general crafting principles -- see below.",
+      generatedPlanTitle: "Generated plan",
+      step: "Step",
+      risk: { low: "Low risk", medium: "Medium risk", high: "High risk" },
+      alternative: "Alternative",
+      estimatedCost: "Estimated cost",
+      untrackedCurrencies: "Currencies without tracked pricing yet",
+      confidence: {
+        official: "Verified — official patch notes",
+        community: "Confirmed by multiple community sources",
+        uncertain: "Uncertain — verify in-game",
+      },
+      backToGuides: "Back to guides",
+      backToCraft: "Back to Crafting Assistant",
+      tier: { economic: "Economic", balanced: "Balanced", "god-roll": "God Roll" },
+      targets: "Target affixes",
+      requirements: "Requirements",
     },
   },
 };

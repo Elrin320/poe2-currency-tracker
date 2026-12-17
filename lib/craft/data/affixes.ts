@@ -1,0 +1,136 @@
+import type { Affix } from "../types";
+
+// Representative affixes per base, tagged for the planner's matching logic
+// (e.g. an Essence or Omen that targets the "fire" or "life" tag). Rarity is
+// qualitative on purpose -- see types.ts: no verified mod-weight source
+// exists for PoE2 right now, so a real percentage here would be invented.
+export const AFFIXES: Affix[] = [
+  {
+    id: "affix-spell-damage",
+    kind: "prefix",
+    slots: ["weapon"],
+    nameEn: "increased Spell Damage",
+    nameFr: "Dégâts des Sorts augmentés",
+    descriptionEn: "Flat percentage increase to spell damage.",
+    descriptionFr: "Augmentation en pourcentage des dégâts des sorts.",
+    rarity: "common",
+    tags: ["spell-damage"],
+    confidence: "community",
+  },
+  {
+    id: "affix-cast-speed",
+    kind: "suffix",
+    slots: ["weapon"],
+    nameEn: "increased Cast Speed",
+    nameFr: "Vitesse d'Incantation augmentée",
+    descriptionEn: "Flat percentage increase to cast speed.",
+    descriptionFr: "Augmentation en pourcentage de la vitesse d'incantation.",
+    rarity: "common",
+    tags: ["cast-speed"],
+    confidence: "community",
+  },
+  {
+    id: "affix-fire-damage",
+    kind: "prefix",
+    slots: ["weapon"],
+    nameEn: "added Fire Damage",
+    nameFr: "Dégâts de Feu ajoutés",
+    descriptionEn: "Adds a flat amount of Fire damage.",
+    descriptionFr: "Ajoute une quantité fixe de dégâts de Feu.",
+    rarity: "uncommon",
+    tags: ["fire"],
+    confidence: "community",
+  },
+  {
+    id: "affix-max-life",
+    kind: "prefix",
+    slots: ["body-armour", "boots", "amulet"],
+    nameEn: "maximum Life",
+    nameFr: "Vie maximale",
+    descriptionEn: "Flat increase to maximum Life.",
+    descriptionFr: "Augmentation fixe de la Vie maximale.",
+    rarity: "common",
+    tags: ["life"],
+    confidence: "community",
+  },
+  {
+    id: "affix-max-es",
+    kind: "prefix",
+    slots: ["body-armour"],
+    nameEn: "increased maximum Energy Shield",
+    nameFr: "Bouclier d'Énergie maximal augmenté",
+    descriptionEn: "Percentage increase to maximum Energy Shield.",
+    descriptionFr: "Augmentation en pourcentage du Bouclier d'Énergie maximal.",
+    rarity: "common",
+    tags: ["energy-shield"],
+    confidence: "community",
+  },
+  {
+    id: "affix-chaos-res",
+    kind: "suffix",
+    slots: ["body-armour"],
+    nameEn: "Chaos Resistance",
+    nameFr: "Résistance au Chaos",
+    descriptionEn: "Flat Chaos Resistance.",
+    descriptionFr: "Résistance au Chaos fixe.",
+    rarity: "rare",
+    tags: ["chaos-res"],
+    confidence: "community",
+  },
+  {
+    id: "affix-move-speed",
+    kind: "suffix",
+    slots: ["boots"],
+    nameEn: "increased Movement Speed",
+    nameFr: "Vitesse de Déplacement augmentée",
+    descriptionEn: "Percentage increase to movement speed.",
+    descriptionFr: "Augmentation en pourcentage de la vitesse de déplacement.",
+    rarity: "common",
+    tags: ["movement-speed"],
+    confidence: "community",
+  },
+  {
+    id: "affix-fire-res",
+    kind: "suffix",
+    slots: ["boots", "body-armour"],
+    nameEn: "Fire Resistance",
+    nameFr: "Résistance au Feu",
+    descriptionEn: "Flat Fire Resistance.",
+    descriptionFr: "Résistance au Feu fixe.",
+    rarity: "common",
+    tags: ["fire-res"],
+    confidence: "community",
+  },
+  {
+    id: "affix-all-attributes",
+    kind: "prefix",
+    slots: ["amulet"],
+    nameEn: "to all Attributes",
+    nameFr: "à toutes les Caractéristiques",
+    descriptionEn: "Flat increase to Strength, Dexterity and Intelligence.",
+    descriptionFr: "Augmentation fixe de Force, Dextérité et Intelligence.",
+    rarity: "rare",
+    tags: ["attributes"],
+    confidence: "community",
+  },
+  {
+    id: "affix-crit-chance",
+    kind: "suffix",
+    slots: ["amulet", "weapon"],
+    nameEn: "increased Critical Hit Chance",
+    nameFr: "Chances de Coup Critique augmentées",
+    descriptionEn: "Percentage increase to critical hit chance.",
+    descriptionFr: "Augmentation en pourcentage des chances de coup critique.",
+    rarity: "uncommon",
+    tags: ["crit"],
+    confidence: "community",
+  },
+];
+
+export function findAffix(id: string): Affix | undefined {
+  return AFFIXES.find((a) => a.id === id);
+}
+
+export function affixesForBase(slot: string): Affix[] {
+  return AFFIXES.filter((a) => a.slots.includes(slot as never));
+}

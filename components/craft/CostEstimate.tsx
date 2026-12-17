@@ -1,0 +1,60 @@
+"use client";
+
+import { useI18n } from "@/lib/i18n/context";
+import { useCurrencies } from "@/lib/hooks/useCurrencies";
+import { benchmarkValue, formatValue } from "@/components/BenchmarkValues";
+import CurrencyIcon from "@/components/CurrencyIcon";
+import { estimateCurrencyCounts } from "@/lib/craft/engine";
+import type { Strategy } from "@/lib/craft/types";
+
+export default function CostEstimate({ strategy }: { strategy: Strategy }) {
+  const { t, locale } = useI18n();
+  const { data } = useCurrencies();
+  const counts = estimateCurrencyCounts(strategy);
+  const rows = data?.rows ?? [];
+
+  let totalChaos = 0;
+  let hasAnyPrice = false;
+  const untracked: string[] = [];
+
+  for (const [currencyId, qty] of Object.entries(counts)) {
+    const row = rows.find((r) => r.id === currencyId);
+    if (!row) {
+      untracked.push(currencyId);
+      continue;
+    }
+    const chaosValue = row.id === "chaos" ? 1 : benchmarkValue(row, rows, "chaos");
+    if (chaosValue === null) {
+      untracked.push(currencyId);
+      continue;
+    }
+    totalChaos += chaosValue * qty;
+    hasAnyPrice = true;
+  }
+
+  return (
+    <div className="panel-cut-sm p-4 space-y-2" style={{ background: "var(--bg-panel)" }}>
+      <div className="text-xs uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+        {t.craft.estimatedCost}
+      </div>
+      {hasAnyPrice ? (
+        <div className="flex items-center gap-2">
+          <CurrencyIcon src={rows.find((r) => r.id === "chaos")?.icon ?? null} alt="Chaos Orb" size={18} />
+          <span className="font-[var(--font-display)] text-lg tabular-nums" style={{ color: "var(--text)" }}>
+            ≈ {formatValue(totalChaos)}
+          </span>
+          <span className="text-sm" style={{ color: "var(--text-muted)" }}>
+            {locale === "fr" ? "en Orbes Chaotiques" : "in Chaos Orbs"}
+          </span>
+        </div>
+      ) : (
+        <div className="text-sm" style={{ color: "var(--text-muted)" }}>—</div>
+      )}
+      {untracked.length > 0 && (
+        <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+          {t.craft.untrackedCurrencies}: {untracked.join(", ")}
+        </div>
+      )}
+    </div>
+  );
+}

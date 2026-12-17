@@ -1,0 +1,53 @@
+"use client";
+
+import Link from "next/link";
+import { useI18n } from "@/lib/i18n/context";
+
+export default function CraftLandingPage() {
+  const { t } = useI18n();
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-12 space-y-10">
+      <div>
+        <h1 className="font-[var(--font-display)] text-3xl mb-3" style={{ color: "var(--text)" }}>
+          {t.craft.title}
+        </h1>
+        <p className="text-base max-w-2xl" style={{ color: "var(--text-muted)" }}>
+          {t.craft.subtitle}
+        </p>
+      </div>
+
+      <div className="panel-cut-sm p-4" style={{ background: "var(--bg-panel)", borderLeft: "3px solid var(--chaos-bright)" }}>
+        <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+          {t.craft.versionNote}
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Link href="/craft/planner" className="panel-cut p-6 block transition-colors hover:border-[var(--border-bright)]" style={{ background: "var(--bg-panel)", border: "1px solid var(--border)" }}>
+          <h2 className="font-[var(--font-display)] text-xl mb-2" style={{ color: "var(--text)" }}>
+            {t.craft.plannerTitle}
+          </h2>
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+            {t.craft.plannerIntro}
+          </p>
+          <div className="mt-4 text-sm font-medium" style={{ color: "var(--bronze-bright)" }}>
+            {t.craft.ctaPlanner} →
+          </div>
+        </Link>
+
+        <Link href="/craft/guides" className="panel-cut p-6 block transition-colors hover:border-[var(--border-bright)]" style={{ background: "var(--bg-panel)", border: "1px solid var(--border)" }}>
+          <h2 className="font-[var(--font-display)] text-xl mb-2" style={{ color: "var(--text)" }}>
+            {t.craft.guidesTitle}
+          </h2>
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+            {t.craft.guidesIntro}
+          </p>
+          <div className="mt-4 text-sm font-medium" style={{ color: "var(--bronze-bright)" }}>
+            {t.craft.ctaGuides} →
+          </div>
+        </Link>
+      </div>
+    </div>
+  );
+}

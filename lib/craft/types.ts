@@ -1,0 +1,116 @@
+// Shared types for the Crafting Assistant.
+//
+// Honesty is the whole point of this feature (per the project brief: never
+// invent a probability or a mechanic). Every piece of game-mechanics data
+// carries a `confidence` tag so the UI can show the player exactly how much
+// to trust it, the same way the Currency Tracker shows "live" vs "cached"
+// data instead of silently pretending everything is equally certain.
+export type Confidence =
+  | "official" // confirmed directly against GGG's own 1.0.0 patch notes
+  | "community" // confirmed via multiple current community sources (wikis/guides), not the primary source itself
+  | "uncertain"; // real mechanic, but exact numbers/edge cases aren't nailed down yet
+
+export interface Sourced {
+  confidence: Confidence;
+  note?: string; // shown in the UI when confidence isn't "official" -- what exactly is unverified
+}
+
+export type ItemSlot =
+  | "weapon"
+  | "body-armour"
+  | "helmet"
+  | "gloves"
+  | "boots"
+  | "amulet"
+  | "ring"
+  | "belt"
+  | "quiver"
+  | "shield"
+  | "jewel";
+
+export interface ItemBase extends Sourced {
+  id: string;
+  slot: ItemSlot;
+  nameEn: string;
+  nameFr: string;
+  descriptionEn: string;
+  descriptionFr: string;
+  maxPrefixes: number;
+  maxSuffixes: number;
+}
+
+export type AffixKind = "prefix" | "suffix";
+
+// A representative affix, not a full datamined mod table (see the research
+// findings: no verified mod-weight source exists for PoE2). `rarity` is a
+// qualitative stand-in for "how many competing mods exist in this pool /
+// how commonly this rolls" -- deliberately NOT a fabricated percentage.
+export type AffixRarity = "common" | "uncommon" | "rare";
+
+export interface Affix extends Sourced {
+  id: string;
+  kind: AffixKind;
+  slots: ItemSlot[];
+  nameEn: string;
+  nameFr: string;
+  descriptionEn: string;
+  descriptionFr: string;
+  rarity: AffixRarity;
+  tags: string[]; // e.g. "life", "fire", "spell-damage", "attack-speed" -- used to match Essences/Omens that target a tag
+}
+
+export type CraftMethodCategory =
+  | "basic-currency"
+  | "essence"
+  | "omen"
+  | "fracturing"
+  | "alloy"
+  | "desecration"
+  | "socketable"
+  | "flux";
+
+export interface CraftMethod extends Sourced {
+  id: string;
+  category: CraftMethodCategory;
+  nameEn: string;
+  nameFr: string;
+  summaryEn: string;
+  summaryFr: string;
+  // Currency ids (matching the Currency Tracker's ids) this method consumes,
+  // for cost estimation. A method can need more than one (e.g. a currency +
+  // an Omen).
+  currencyCost: string[];
+  // Which other craft-method ids this one must be paired with to work (e.g.
+  // an Omen's id pointing at the currency id it modifies), or that it can
+  // optionally be paired with.
+  pairsWith?: string[];
+  requirements?: { en: string; fr: string };
+  acquisition?: { en: string; fr: string };
+}
+
+export type RiskLevel = "low" | "medium" | "high";
+
+export interface StrategyStep {
+  methodId: string; // CraftMethod.id
+  omenIds?: string[]; // optional Omens stacked onto this step
+  goalEn: string; // what this step is *for*, in plain language
+  goalFr: string;
+  risk: RiskLevel;
+  alternativeEn?: string; // a cheaper/safer/riskier alternative to this specific step
+  alternativeFr?: string;
+}
+
+export type StrategyTier = "economic" | "balanced" | "god-roll";
+
+export interface Strategy extends Sourced {
+  id: string;
+  baseId: string; // ItemBase.id
+  targetAffixIds: string[]; // Affix.id[] this strategy is aiming for
+  tier: StrategyTier;
+  titleEn: string;
+  titleFr: string;
+  summaryEn: string;
+  summaryFr: string;
+  overallRisk: RiskLevel;
+  steps: StrategyStep[];
+}

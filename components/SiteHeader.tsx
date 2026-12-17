@@ -32,6 +32,7 @@ export default function SiteHeader() {
     { href: "/", label: t.nav.home },
     { href: "/exchange", label: t.nav.exchange },
     { href: "/database", label: t.nav.database },
+    { href: "/craft", label: t.nav.craft },
   ];
 
   return (

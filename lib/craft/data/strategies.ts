@@ -1,0 +1,183 @@
+import type { Strategy } from "../types";
+
+// Pre-written guides for the library. Each one is a real, mechanically
+// sound sequence built from the methods in methods.ts -- not a probability
+// claim, just a sound order of operations plus honest risk labels.
+export const STRATEGIES: Strategy[] = [
+  {
+    id: "strategy-wand-spell-caster-balanced",
+    baseId: "base-expert-wand",
+    targetAffixIds: ["affix-spell-damage", "affix-cast-speed"],
+    tier: "balanced",
+    titleEn: "Spell Damage + Cast Speed Wand (balanced)",
+    titleFr: "Baguette Dégâts de Sort + Vitesse d'Incantation (équilibré)",
+    summaryEn:
+      "Guarantee one of the two mods with an Essence so a chaos-spam doesn't have to find both at once, then target the second with an Exalted Orb and a homogenising Omen.",
+    summaryFr:
+      "Garantir l'un des deux affixes avec une Essence pour que le spam de Chaos n'ait pas à trouver les deux en même temps, puis cibler le second avec une Orbe Exaltée et un Augure homogénéisant.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Use an Essence of the matching family to guarantee the Spell Damage prefix on a Magic wand, upgrading it to Rare.",
+        goalFr: "Utiliser une Essence de la famille correspondante pour garantir le préfixe Dégâts de Sort sur une baguette Magique, la faisant passer Rare.",
+        risk: "low",
+        alternativeEn: "Cheaper: roll a Magic item with Orb of Alteration until the prefix appears, then Regal -- much slower but avoids essence cost.",
+        alternativeFr: "Moins cher : roll un objet Magique à l'Orbe d'Altération jusqu'à obtenir le préfixe, puis Orbe Royale -- bien plus lent mais évite le coût de l'essence.",
+      },
+      {
+        methodId: "exalted",
+        omenIds: ["omen-homogenising-exaltation"],
+        goalEn: "Add the Cast Speed suffix while forcing the Exalted Orb to add a modifier of the same tag family already represented, improving the odds it lands a usable suffix instead of an unrelated one.",
+        goalFr: "Ajouter le suffixe Vitesse d'Incantation en forçant l'Orbe Exaltée à ajouter un affixe de la même famille de tag déjà présente, améliorant les chances d'obtenir un suffixe utile plutôt que sans rapport.",
+        risk: "medium",
+        alternativeEn: "If this doesn't land the right suffix, Annul the unwanted one (ideally with a directional Omen) and try again rather than scrapping the base.",
+        alternativeFr: "Si cela ne donne pas le bon suffixe, annuler celui qui ne convient pas (idéalement avec un Augure directionnel) et retenter plutôt que d'abandonner la base.",
+      },
+    ],
+  },
+  {
+    id: "strategy-wand-spell-caster-god-roll",
+    baseId: "base-expert-wand",
+    targetAffixIds: ["affix-spell-damage", "affix-cast-speed", "affix-fire-damage"],
+    tier: "god-roll",
+    titleEn: "Triple-mod Fire Spell Wand (god roll)",
+    titleFr: "Baguette Sort de Feu triple affixe (god roll)",
+    summaryEn:
+      "Once the item has all three target mods at a good tier, Fracture the best one so later attempts to improve the rest can never accidentally destroy it.",
+    summaryFr:
+      "Une fois que l'objet a les trois affixes cibles à un bon palier, fracturer le meilleur pour qu'aucune tentative future d'amélioration du reste ne puisse accidentellement le détruire.",
+    overallRisk: "high",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Guarantee the Fire Damage prefix via a matching Essence on a Magic base.",
+        goalFr: "Garantir le préfixe Dégâts de Feu via une Essence correspondante sur une base Magique.",
+        risk: "low",
+      },
+      {
+        methodId: "exalted",
+        omenIds: ["omen-homogenising-exaltation"],
+        goalEn: "Push for the Spell Damage prefix, homogenising toward the existing fire/spell tag.",
+        goalFr: "Viser le préfixe Dégâts de Sort, en homogénéisant vers le tag feu/sort déjà présent.",
+        risk: "medium",
+      },
+      {
+        methodId: "exalted",
+        goalEn: "Add the Cast Speed suffix with a plain Exalted Orb once both prefixes are acceptable.",
+        goalFr: "Ajouter le suffixe Vitesse d'Incantation avec une Orbe Exaltée simple une fois les deux préfixes acceptables.",
+        risk: "medium",
+        alternativeEn: "Use Omen of Dextral Exaltation to force a suffix slot if the item still has room on both sides.",
+        alternativeFr: "Utiliser l'Augure d'Exaltation Dextre pour forcer un emplacement de suffixe si l'objet a encore de la place des deux côtés.",
+      },
+      {
+        methodId: "fracturing-orb",
+        goalEn: "Fracture the best-rolled modifier (usually the highest-tier Fire or Spell Damage) so it survives any further gambling on the remaining mods.",
+        goalFr: "Fracturer l'affixe le mieux roll (généralement le Dégât de Feu ou de Sort de plus haut palier) pour qu'il survive à tout pari ultérieur sur les affixes restants.",
+        risk: "low",
+        alternativeEn: "Skip fracturing if you're happy with the item as-is -- it's a safety net for further gambling, not mandatory.",
+        alternativeFr: "Sauter la fracture si l'objet convient déjà -- c'est un filet de sécurité pour la suite, pas une obligation.",
+      },
+    ],
+  },
+  {
+    id: "strategy-es-armour-economic",
+    baseId: "base-advanced-body-armour-es",
+    targetAffixIds: ["affix-max-es", "affix-max-life"],
+    tier: "economic",
+    titleEn: "Life + Energy Shield Armour (economic)",
+    titleFr: "Plastron Vie + Bouclier d'Énergie (économique)",
+    summaryEn:
+      "The cheapest approach: spam Chaos Orbs on a Rare base and stop as soon as both desired mods coexist. No guarantees, but each attempt is inexpensive.",
+    summaryFr:
+      "L'approche la moins chère : spammer des Orbes Chaotiques sur une base Rare et s'arrêter dès que les deux affixes voulus coexistent. Aucune garantie, mais chaque tentative est peu coûteuse.",
+    overallRisk: "high",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "chaos",
+        goalEn: "Re-roll the item's modifiers repeatedly until both Life and Energy Shield appear together.",
+        goalFr: "Relancer les affixes de l'objet à répétition jusqu'à ce que Vie et Bouclier d'Énergie apparaissent ensemble.",
+        risk: "high",
+        alternativeEn: "If one of the two mods keeps appearing but not the other, switch to the balanced strategy below instead of continuing to spam blindly.",
+        alternativeFr: "Si l'un des deux affixes revient souvent mais pas l'autre, passer à la stratégie équilibrée ci-dessous plutôt que de continuer à spammer à l'aveugle.",
+      },
+    ],
+  },
+  {
+    id: "strategy-es-armour-balanced",
+    baseId: "base-advanced-body-armour-es",
+    targetAffixIds: ["affix-max-es", "affix-max-life", "affix-chaos-res"],
+    tier: "balanced",
+    titleEn: "Life + Energy Shield + Chaos Res Armour (balanced)",
+    titleFr: "Plastron Vie + Bouclier d'Énergie + Résistance au Chaos (équilibré)",
+    summaryEn:
+      "Guarantee the rarest of the three mods (Chaos Resistance) first via Essence, then gamble only on the two common ones, which come up far more often.",
+    summaryFr:
+      "Garantir d'abord le plus rare des trois affixes (Résistance au Chaos) via Essence, puis ne miser que sur les deux affixes courants, qui apparaissent bien plus souvent.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Guarantee the Chaos Resistance suffix -- the rarest of the three target mods -- via a matching Essence.",
+        goalFr: "Garantir le suffixe Résistance au Chaos -- le plus rare des trois affixes visés -- via une Essence correspondante.",
+        risk: "low",
+      },
+      {
+        methodId: "chaos",
+        omenIds: ["omen-whittling"],
+        goalEn: "If an unwanted modifier appears, use Omen of Whittling so the Chaos Orb removes the weakest modifier rather than risking the Chaos Resistance suffix just added.",
+        goalFr: "Si un affixe indésirable apparaît, utiliser l'Augure d'Érosion pour que l'Orbe Chaotique retire l'affixe le plus faible plutôt que de risquer le suffixe de Résistance au Chaos tout juste ajouté.",
+        risk: "medium",
+        alternativeEn: "Without the Omen, a plain Chaos Orb could remove the guaranteed mod -- only safe once you're happy to re-guarantee it if that happens.",
+        alternativeFr: "Sans l'Augure, une Orbe Chaotique simple pourrait retirer l'affixe garanti -- acceptable seulement si vous êtes prêt à le regarantir le cas échéant.",
+      },
+    ],
+  },
+  {
+    id: "strategy-boots-movement-resists",
+    baseId: "base-advanced-boots",
+    targetAffixIds: ["affix-move-speed", "affix-fire-res", "affix-max-life"],
+    tier: "balanced",
+    titleEn: "Movement Speed + Fire Res + Life Boots (balanced)",
+    titleFr: "Bottes Vitesse de Déplacement + Résistance au Feu + Vie (équilibré)",
+    summaryEn:
+      "Movement Speed only rolls as a suffix on boots and competes with other suffixes, so lock it in with an Essence before chasing the two prefixes.",
+    summaryFr:
+      "La Vitesse de Déplacement ne roll qu'en suffixe sur les bottes et entre en concurrence avec d'autres suffixes : la verrouiller avec une Essence avant de viser les deux préfixes.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Guarantee Movement Speed via a matching Essence on a Magic boots base.",
+        goalFr: "Garantir la Vitesse de Déplacement via une Essence correspondante sur une base de bottes Magique.",
+        risk: "low",
+      },
+      {
+        methodId: "regal",
+        goalEn: "Regal to Rare, adding one random modifier -- with luck, one of the two remaining prefixes.",
+        goalFr: "Royaliser vers Rare, ajoutant un affixe aléatoire -- avec de la chance, l'un des deux préfixes restants.",
+        risk: "medium",
+      },
+      {
+        methodId: "exalted",
+        omenIds: ["omen-sinistral-exaltation"],
+        goalEn: "Force the remaining open prefix slot with a directional Exalted Orb to add Life or Fire Resistance.",
+        goalFr: "Forcer l'emplacement de préfixe restant avec une Orbe Exaltée directionnelle pour ajouter Vie ou Résistance au Feu.",
+        risk: "medium",
+      },
+    ],
+  },
+];
+
+export function strategiesForBase(baseId: string): Strategy[] {
+  return STRATEGIES.filter((s) => s.baseId === baseId);
+}
+
+export function findStrategy(id: string): Strategy | undefined {
+  return STRATEGIES.find((s) => s.id === id);
+}
