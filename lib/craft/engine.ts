@@ -3,6 +3,7 @@ import { findBase } from "./data/bases";
 import { findMethod } from "./data/methods";
 import { STRATEGIES } from "./data/strategies";
 import { ALLOY_VARIANTS, FLUX_VARIANTS } from "./data/alloys";
+import { findMatchingEssence, type EssenceFamily } from "./data/essences";
 import { estimateRandomRollRange, poolSizeFor, riskFromProbability } from "./probability";
 import type { AlloyVariant, Affix, FluxVariant, ItemBase, Mod, RiskLevel, Strategy } from "./types";
 
@@ -68,36 +69,46 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
   const targets = targetAffixIds.map((id) => findAffix(id)).filter((a): a is Affix => Boolean(a));
   if (targets.length === 0) return { matchedStrategy: null, generated: null, alloySuggestions: [], fluxSuggestions: [] };
 
-  // Generic heuristic: guarantee the rarest-tagged mod with an Essence if
-  // one plausibly exists for it, then chase the rest with Exalted Orbs,
-  // homogenising toward tags already on the item once there's something to
-  // homogenise toward. This mirrors the hand-written strategies' own logic
-  // rather than inventing a new approach.
+  // Generic heuristic: guarantee the rarest-tagged mod with an Essence --
+  // but only if a real Essence family actually targets it (essences.ts),
+  // never just assumed. If the rarest mod has no matching Essence, the next
+  // rarest one that DOES gets the guaranteed slot instead; if none of the
+  // targets have a matching Essence at all, there's no guaranteed step --
+  // everything goes through the Exalted/homogenising chase, which is the
+  // honest outcome rather than a step that couldn't actually be performed.
   const sortedByRarity = [...targets].sort((a, b) => {
     const order = { rare: 0, uncommon: 1, common: 2 } as const;
     return order[a.rarity] - order[b.rarity];
   });
 
+  const essenceMatch = sortedByRarity
+    .map((affix) => ({ affix, essence: findMatchingEssence(base.itemClass, affix.tags) }))
+    .find((x): x is { affix: Affix; essence: EssenceFamily } => Boolean(x.essence));
+
+  const essenceTarget = essenceMatch?.affix;
+  const chase = sortedByRarity.filter((a) => a !== essenceTarget);
+
   const steps: Strategy["steps"] = [];
-  const [first, ...rest] = sortedByRarity;
 
-  steps.push({
-    methodId: "essence-normal",
-    goalEn: `Guarantee "${first.nameEn}" via a matching Essence on a Magic base, upgrading it to Rare.`,
-    goalFr: `Garantir « ${first.nameFr} » via une Essence correspondante sur une base Magique, la faisant passer Rare.`,
-    risk: "low",
-    alternativeEn: "If no Essence targets this exact modifier, substitute an Alteration-spam-then-Regal approach instead.",
-    alternativeFr: "Si aucune Essence ne cible cet affixe précis, substituer une approche Altération-puis-Royale.",
-    guaranteed: true,
-  });
+  if (essenceTarget && essenceMatch) {
+    const essenceName = essenceMatch.essence.nameEn;
+    const essenceNameFr = essenceMatch.essence.nameFr;
+    steps.push({
+      methodId: "essence-normal",
+      goalEn: `Guarantee "${essenceTarget.nameEn}" via ${essenceName} on a Magic base, upgrading it to Rare.`,
+      goalFr: `Garantir « ${essenceTarget.nameFr} » via l'${essenceNameFr} sur une base Magique, la faisant passer Rare.`,
+      risk: "low",
+      alternativeEn: "Alteration-spamming the same modifier then Regal Orb-ing to Rare also works, but costs more currency on average than a single Essence.",
+      alternativeFr: "Faire défiler le même affixe à l'Orbe d'Altération puis passer Rare à l'Orbe Régale fonctionne aussi, mais coûte plus de currency en moyenne qu'une seule Essence.",
+      guaranteed: true,
+    });
+  }
 
-  rest.forEach((affix, i) => {
-    const isLast = i === rest.length - 1;
+  chase.forEach((affix, i) => {
+    const isLast = i === chase.length - 1;
     const homogenising = i !== 0;
-    const priorTags = [first, ...rest.slice(0, i)].filter((a): a is Affix => Boolean(a)).flatMap((a) => a.tags);
-    const range = base
-      ? estimateRandomRollRange(base.itemClass, affix.kind, homogenising ? priorTags : undefined)
-      : null;
+    const priorTags = [essenceTarget, ...chase.slice(0, i)].filter((a): a is Affix => Boolean(a)).flatMap((a) => a.tags);
+    const range = estimateRandomRollRange(base.itemClass, affix.kind, homogenising ? priorTags : undefined);
     steps.push({
       methodId: "exalted",
       omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
@@ -131,6 +142,13 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
 
   const overallRisk: RiskLevel = targets.length >= 3 ? "high" : targets.length === 2 ? "medium" : "low";
 
+  const essenceNoteEn = essenceTarget
+    ? ""
+    : " No known Essence guarantees any of these modifiers on this item class, so this plan has no guaranteed step at all -- every modifier goes through a random Exalted Orb roll instead.";
+  const essenceNoteFr = essenceTarget
+    ? ""
+    : " Aucune Essence connue ne garantit l'un de ces affixes sur cette classe d'objet : ce plan n'a donc aucune étape garantie -- chaque affixe passe par un tirage aléatoire à l'Orbe Exaltée à la place.";
+
   const generated: Strategy = {
     id: `generated-${baseId}-${targetAffixIds.join("-")}`,
     baseId,
@@ -138,11 +156,11 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
     tier: "balanced",
     titleEn: `Custom plan: ${targets.map((a) => a.nameEn).join(" + ")}`,
     titleFr: `Plan sur mesure : ${targets.map((a) => a.nameFr).join(" + ")}`,
-    summaryEn: "Generated from general crafting principles -- no hand-written guide exists yet for this exact combination.",
-    summaryFr: "Généré à partir des principes de craft généraux -- aucun guide rédigé n'existe encore pour cette combinaison exacte.",
+    summaryEn: `Generated from general crafting principles -- no hand-written guide exists yet for this exact combination.${essenceNoteEn}`,
+    summaryFr: `Généré à partir des principes de craft généraux -- aucun guide rédigé n'existe encore pour cette combinaison exacte.${essenceNoteFr}`,
     overallRisk,
     confidence: "uncertain",
-    note: "This specific sequence hasn't been hand-verified -- it follows the same logic as the curated guides (guarantee the rarest mod, then chase the rest), but treat the risk/cost as an estimate.",
+    note: "This specific sequence hasn't been hand-verified -- it follows the same logic as the curated guides (guarantee the rarest Essence-matchable mod, then chase the rest), but treat the risk/cost as an estimate.",
     steps,
   };
 
@@ -206,10 +224,17 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
   // of same-kind competitors -- i.e. the one least likely to show up on a
   // random roll -- then attempt the rest from easiest to hardest, so
   // homogenising Omens have the most tags already on the item by the time
-  // the hardest remaining mod is attempted.
+  // the hardest remaining mod is attempted. The Essence slot only goes to a
+  // mod a real Essence family (essences.ts) actually targets -- if the
+  // hardest mod has no match, the next-hardest one that does gets it
+  // instead; if NONE of them match, there's no Essence step at all, and
+  // every mod goes through the Exalted chase.
   const scored = mods.map((m) => ({ mod: m, poolSize: poolSizeFor(m.itemClass, m.kind) }));
   const hardestFirst = [...scored].sort((a, b) => b.poolSize - a.poolSize);
-  const first = hardestFirst[0]?.mod;
+  const essenceMatch = hardestFirst
+    .map((x) => ({ mod: x.mod, essence: findMatchingEssence(x.mod.itemClass, x.mod.tags) }))
+    .find((x): x is { mod: Mod; essence: EssenceFamily } => Boolean(x.essence));
+  const first = essenceMatch?.mod;
   const rest = scored
     .filter((x) => x.mod !== first)
     .sort((a, b) => a.poolSize - b.poolSize)
@@ -217,14 +242,14 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
 
   const steps: Strategy["steps"] = [];
 
-  if (first) {
+  if (first && essenceMatch) {
     steps.push({
       methodId: "essence-normal",
-      goalEn: `Look for an Essence matching "${first.name}" (${first.statText}) and use it on a Magic base, upgrading it to Rare. Not every modifier has a matching Essence -- verify one exists for this exact mod before committing currency.`,
-      goalFr: `Chercher une Essence correspondant à « ${first.name} » (${first.statText}) et l'utiliser sur une base Magique pour la faire passer Rare. Toutes les modifications n'ont pas d'Essence correspondante -- vérifiez qu'une Essence existe pour ce mod précis avant d'investir de la currency.`,
+      goalEn: `Guarantee "${first.name}" (${first.statText}) via ${essenceMatch.essence.nameEn} on a Magic base, upgrading it to Rare.`,
+      goalFr: `Garantir « ${first.name} » (${first.statText}) via l'${essenceMatch.essence.nameFr} sur une base Magique, la faisant passer Rare.`,
       risk: "medium",
-      alternativeEn: "If no Essence targets this modifier, use Alteration Orbs to spam Magic prefixes/suffixes until it rolls, then Regal Orb to Rare.",
-      alternativeFr: "Si aucune Essence ne cible ce mod, utiliser des Orbes d'Altération pour faire défiler les préfixes/suffixes Magiques jusqu'à l'obtenir, puis une Orbe Régale pour passer Rare.",
+      alternativeEn: "Alteration-spamming the same modifier then Regal Orb-ing to Rare also works, but costs more currency on average than a single Essence.",
+      alternativeFr: "Faire défiler le même affixe à l'Orbe d'Altération puis passer Rare à l'Orbe Régale fonctionne aussi, mais coûte plus de currency en moyenne qu'une seule Essence.",
       guaranteed: true,
     });
   }
@@ -268,6 +293,13 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
   const overallRisk: RiskLevel = mods.length >= 3 ? "high" : mods.length === 2 ? "medium" : "low";
   const names = mods.map((m) => m.name).join(" + ");
 
+  const essenceNoteEn = first
+    ? ""
+    : " No known Essence guarantees any of these modifiers on this item class, so this plan has no guaranteed step at all -- every modifier goes through a random Exalted Orb roll instead.";
+  const essenceNoteFr = first
+    ? ""
+    : " Aucune Essence connue ne garantit l'un de ces affixes sur cette classe d'objet : ce plan n'a donc aucune étape garantie -- chaque affixe passe par un tirage aléatoire à l'Orbe Exaltée à la place.";
+
   const generated: Strategy = {
     id: `freeform-${baseId}-${mods.map((m) => m.id).join("-")}`,
     baseId,
@@ -275,11 +307,11 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
     tier: "balanced",
     titleEn: `Custom plan: ${names}`,
     titleFr: `Plan sur mesure : ${names}`,
-    summaryEn: "Generated from your own search over the real modifier database -- no hand-written guide exists yet for this exact combination, and the Essence/Omen match for each modifier hasn't been individually verified.",
-    summaryFr: "Généré à partir de votre propre recherche dans la véritable base de données de modificateurs -- aucun guide rédigé n'existe encore pour cette combinaison exacte, et la correspondance Essence/Augure pour chaque modificateur n'a pas été vérifiée individuellement.",
+    summaryEn: `Generated from your own search over the real modifier database -- no hand-written guide exists yet for this exact combination.${essenceNoteEn}`,
+    summaryFr: `Généré à partir de votre propre recherche dans la véritable base de données de modificateurs -- aucun guide rédigé n'existe encore pour cette combinaison exacte.${essenceNoteFr}`,
     overallRisk,
     confidence: "uncertain",
-    note: "This plan is built from the real DaOpa modifier database (mods.ts), not invented, but the specific sequencing (which Essence, which Omen) is a generic best-practice heuristic, not a hand-verified recipe for these exact mods. The order itself follows one rule: whichever modifier is hardest to land on a random roll gets locked in with an Essence, and the rest are attempted easiest-first so homogenising Omens have the most tags to pull toward by the time the hardest remaining one comes up.",
+    note: "This plan is built from the real DaOpa modifier database (mods.ts), not invented, but the specific sequencing (which Essence, which Omen) is a generic best-practice heuristic, not a hand-verified recipe for these exact mods. The order itself follows one rule: whichever modifier is hardest to land on a random roll gets locked in with an Essence (only when a real Essence actually targets it), and the rest are attempted easiest-first so homogenising Omens have the most tags to pull toward by the time the hardest remaining one comes up.",
     steps,
   };
 
