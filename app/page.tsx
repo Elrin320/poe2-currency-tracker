@@ -7,6 +7,7 @@ import { useCurrencies } from "@/lib/hooks/useCurrencies";
 import CurrencyIcon from "@/components/CurrencyIcon";
 import StatusBadge from "@/components/StatusBadge";
 import Sparkline from "@/components/Sparkline";
+import BenchmarkValues, { benchmarkValue, formatValue } from "@/components/BenchmarkValues";
 
 export default function HomePage() {
   const { t, locale } = useI18n();
@@ -77,10 +78,38 @@ export default function HomePage() {
                     </p>
                   </div>
                 </div>
-                <p className="font-display text-5xl text-[var(--bronze-bright)] leading-none mb-1">
-                  {ticker.primaryValue !== null ? ticker.primaryValue.toFixed(2) : "—"}
-                </p>
-                <p className="text-sm text-[var(--text-muted)] mb-5">{data?.quoteCurrency}</p>
+                {data &&
+                  (() => {
+                    const headlineId = ticker.id === "chaos" ? "divine" : "chaos";
+                    const headlineBench = data.rows.find((r) => r.id === headlineId);
+                    const headlineValue = headlineBench
+                      ? benchmarkValue(ticker, data.rows, headlineId)
+                      : null;
+                    return (
+                      <>
+                        {headlineBench && (
+                          <div className="flex items-baseline gap-2 mb-2">
+                            <p className="font-display text-5xl text-[var(--bronze-bright)] leading-none">
+                              {headlineValue !== null ? formatValue(headlineValue) : "—"}
+                            </p>
+                            <CurrencyIcon
+                              src={headlineBench.icon}
+                              alt={headlineBench.nameEn}
+                              category={headlineBench.category}
+                              size={24}
+                            />
+                          </div>
+                        )}
+                        <div className="mb-5">
+                          <BenchmarkValues
+                            row={ticker}
+                            rows={data.rows.filter((r) => r.id !== headlineId)}
+                            size={16}
+                          />
+                        </div>
+                      </>
+                    );
+                  })()}
                 <div className="h-10">
                   <Sparkline values={ticker.sparkline} />
                 </div>
@@ -117,15 +146,10 @@ export default function HomePage() {
             >
               <CurrencyIcon src={r.icon} alt={r.nameEn} category={r.category} size={34} />
               <div className="flex-1 min-w-0">
-                <p className="truncate text-sm text-[var(--text)]">
+                <p className="truncate text-sm text-[var(--text)] mb-1">
                   {locale === "fr" ? r.nameFr : r.nameEn}
                 </p>
-                <p className="text-[var(--bronze-bright)] font-medium">
-                  {r.primaryValue !== null ? r.primaryValue.toFixed(2) : "—"}{" "}
-                  <span className="text-xs text-[var(--text-muted)] font-normal">
-                    {data?.quoteCurrency}
-                  </span>
-                </p>
+                <BenchmarkValues row={r} rows={data?.rows ?? []} size={14} />
               </div>
               <div className="w-16">
                 <Sparkline values={r.sparkline} />

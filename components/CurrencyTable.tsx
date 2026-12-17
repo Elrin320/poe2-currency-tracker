@@ -70,7 +70,6 @@ export default function CurrencyTable() {
               <th className="px-4 py-3 font-medium">{t.database.name}</th>
               <th className="px-4 py-3 font-medium hidden sm:table-cell">{t.database.category}</th>
               <th className="px-4 py-3 font-medium">{t.database.price}</th>
-              <th className="px-4 py-3 font-medium hidden xl:table-cell">{t.database.equivalent}</th>
               <th className="px-4 py-3 font-medium hidden md:table-cell">7d</th>
               <th className="px-4 py-3 font-medium hidden lg:table-cell">{t.database.updated}</th>
             </tr>
@@ -78,7 +77,7 @@ export default function CurrencyTable() {
           <tbody>
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[var(--text-muted)]">
+                <td colSpan={5} className="px-4 py-8 text-center text-[var(--text-muted)]">
                   {t.exchange.noData}
                 </td>
               </tr>
@@ -97,11 +96,7 @@ export default function CurrencyTable() {
                 <td className="px-4 py-3 hidden sm:table-cell text-[var(--text-muted)]">
                   {locale === "fr" ? r.categoryFr : r.category}
                 </td>
-                <td className="px-4 py-3 text-[var(--bronze-bright)] font-medium">
-                  {r.primaryValue !== null ? r.primaryValue.toFixed(2) : "—"}{" "}
-                  <span className="text-[var(--text-muted)] font-normal">{data?.quoteCurrency}</span>
-                </td>
-                <td className="px-4 py-3 hidden xl:table-cell">
+                <td className="px-4 py-3">
                   <BenchmarkValues row={r} rows={rows} size={16} />
                 </td>
                 <td className="px-4 py-3 hidden md:table-cell w-28">

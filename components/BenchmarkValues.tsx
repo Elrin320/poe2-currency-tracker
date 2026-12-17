@@ -10,10 +10,24 @@ import type { CurrencyRow } from "@/lib/currency-service";
 // estimated number.
 export const BENCHMARK_IDS = ["divine", "chaos", "exalted"] as const;
 
-function formatValue(v: number): string {
+export function formatValue(v: number): string {
   if (v >= 100) return v.toFixed(0);
   if (v >= 1) return v.toFixed(2);
   return v.toFixed(4);
+}
+
+// Single cross-rate lookup, for the one-off "headline number" spots (the
+// home hero ticker, the currency detail page header) that want one figure
+// rather than the full three-currency row.
+export function benchmarkValue(
+  row: CurrencyRow,
+  rows: CurrencyRow[],
+  benchmarkId: (typeof BENCHMARK_IDS)[number]
+): number | null {
+  const bench = rows.find((r) => r.id === benchmarkId);
+  if (!bench?.primaryValue || row.primaryValue === null) return null;
+  if (row.id === benchmarkId) return 1;
+  return row.primaryValue / bench.primaryValue;
 }
 
 export default function BenchmarkValues({

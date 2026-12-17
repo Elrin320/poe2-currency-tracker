@@ -7,7 +7,7 @@ import { useCurrencies } from "@/lib/hooks/useCurrencies";
 import CurrencyIcon from "@/components/CurrencyIcon";
 import PriceHistoryChart from "@/components/PriceHistoryChart";
 import ConverterWidget from "@/components/ConverterWidget";
-import BenchmarkValues from "@/components/BenchmarkValues";
+import BenchmarkValues, { benchmarkValue, formatValue } from "@/components/BenchmarkValues";
 
 export default function CurrencyDetailPage({
   params,
@@ -36,30 +36,46 @@ export default function CurrencyDetailPage({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 space-y-8">
-      {row && (
-        <div className="panel-cut p-5 flex items-center gap-4">
-          <CurrencyIcon src={row.icon} alt={row.nameEn} category={row.category} size={56} />
-          <div>
-            <h1 className="font-display text-2xl text-[var(--text)]">
-              {locale === "fr" ? row.nameFr : row.nameEn}
-            </h1>
-            <p className="text-[var(--text-muted)] text-sm">
-              {locale === "fr" ? row.categoryFr : row.category}
-            </p>
-          </div>
-          <div className="ml-auto text-right">
-            <p className="font-display text-3xl text-[var(--bronze-bright)]">
-              {row.primaryValue !== null ? row.primaryValue.toFixed(2) : "—"}
-            </p>
-            <p className="text-xs text-[var(--text-muted)]">{data?.quoteCurrency}</p>
-          </div>
-        </div>
-      )}
-
       {row && data && (
-        <div>
-          <p className="text-xs text-[var(--text-muted)] mb-2">{t.exchange.equivalentValues}</p>
-          <BenchmarkValues row={row} rows={data.rows} size={22} />
+        <div className="panel-cut p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex items-center gap-4">
+            <CurrencyIcon src={row.icon} alt={row.nameEn} category={row.category} size={56} />
+            <div>
+              <h1 className="font-display text-2xl text-[var(--text)]">
+                {locale === "fr" ? row.nameFr : row.nameEn}
+              </h1>
+              <p className="text-[var(--text-muted)] text-sm">
+                {locale === "fr" ? row.categoryFr : row.category}
+              </p>
+            </div>
+          </div>
+          <div className="sm:ml-auto">
+            {(() => {
+              const headlineId = row.id === "chaos" ? "divine" : "chaos";
+              const headlineBench = data.rows.find((r) => r.id === headlineId);
+              const headlineValue = headlineBench ? benchmarkValue(row, data.rows, headlineId) : null;
+              return (
+                <>
+                  {headlineBench && (
+                    <div className="flex items-baseline gap-2 justify-end mb-1">
+                      <p className="font-display text-3xl text-[var(--bronze-bright)]">
+                        {headlineValue !== null ? formatValue(headlineValue) : "—"}
+                      </p>
+                      <CurrencyIcon
+                        src={headlineBench.icon}
+                        alt={headlineBench.nameEn}
+                        category={headlineBench.category}
+                        size={20}
+                      />
+                    </div>
+                  )}
+                  <div className="flex justify-end">
+                    <BenchmarkValues row={row} rows={data.rows.filter((r) => r.id !== headlineId)} size={16} />
+                  </div>
+                </>
+              );
+            })()}
+          </div>
         </div>
       )}
 
