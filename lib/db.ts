@@ -1,9 +1,23 @@
 import Database from "better-sqlite3";
 import path from "path";
 import fs from "fs";
+import os from "os";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+// Vercel's (and most serverless) filesystems are read-only except /tmp, and
+// /tmp is wiped between cold starts / deployments -- so this is a cache, not
+// durable storage. Locally (npm run dev / npm start) we still use ./data so
+// history survives restarts on a normal machine. See README section 4.
+const DATA_DIR =
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+    ? path.join(os.tmpdir(), "poe2-currency-tracker")
+    : path.join(process.cwd(), "data");
+
+try {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+} catch {
+  // Non-fatal: getDb() below will throw per-call instead of crashing the
+  // whole module/import, and callers already handle that gracefully.
+}
 
 const DB_PATH = path.join(DATA_DIR, "app.db");
 

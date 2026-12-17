@@ -13,10 +13,21 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const rows = getHistory(league, currencyId, Number.isFinite(days) ? days : 30);
-  return NextResponse.json({
-    league,
-    currencyId,
-    points: rows.map((r) => ({ t: r.captured_at, v: r.primary_value })),
-  });
+  try {
+    const rows = getHistory(league, currencyId, Number.isFinite(days) ? days : 30);
+    return NextResponse.json({
+      league,
+      currencyId,
+      points: rows.map((r) => ({ t: r.captured_at, v: r.primary_value })),
+    });
+  } catch (err) {
+    // On serverless platforms the sqlite cache can be unavailable (read-only
+    // fs, cold /tmp) -- degrade to "no history yet" instead of a 500.
+    return NextResponse.json({
+      league,
+      currencyId,
+      points: [],
+      error: `History unavailable: ${err instanceof Error ? err.message : String(err)}`,
+    });
+  }
 }

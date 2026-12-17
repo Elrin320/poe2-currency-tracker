@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import {
   getCurrencyOverview,
@@ -9,7 +10,13 @@ import {
 import { enrichCurrency } from "./data/currency-i18n";
 import { recordSnapshots, setSyncMeta, getSyncMeta } from "./db";
 
-const CACHE_DIR = path.join(process.cwd(), "data");
+// Same writable-location logic as lib/db.ts: serverless platforms (Vercel,
+// Lambda) only allow writes under /tmp, and that storage doesn't persist
+// between cold starts/deployments. Locally this still uses ./data.
+const CACHE_DIR =
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+    ? path.join(os.tmpdir(), "poe2-currency-tracker")
+    : path.join(process.cwd(), "data");
 const CACHE_FILE = (league: string) => path.join(CACHE_DIR, `cache-${league}.json`);
 
 export interface CurrencyRow {
@@ -81,17 +88,24 @@ async function fetchLive(league: string): Promise<CurrencyDataResult> {
 
   const lastSyncedAt = new Date().toISOString();
 
-  // Persist a stale-but-usable fallback + history snapshots.
-  fs.mkdirSync(CACHE_DIR, { recursive: true });
-  fs.writeFileSync(
-    CACHE_FILE(league),
-    JSON.stringify({ league, quoteCurrency, rows, lastSyncedAt }, null, 2)
-  );
-  recordSnapshots(
-    league,
-    rows.map((r) => ({ id: r.id, name: r.nameEn, primaryValue: r.primaryValue }))
-  );
-  setSyncMeta(league, "poe.ninja", "ok");
+  // Persist a stale-but-usable fallback + history snapshots. This is a nice-
+  // to-have: on a read-only filesystem (serverless platforms) it can fail,
+  // but that must never discard a successful live fetch -- the viewer should
+  // still see today's prices, just without history/offline-fallback.
+  try {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    fs.writeFileSync(
+      CACHE_FILE(league),
+      JSON.stringify({ league, quoteCurrency, rows, lastSyncedAt }, null, 2)
+    );
+    recordSnapshots(
+      league,
+      rows.map((r) => ({ id: r.id, name: r.nameEn, primaryValue: r.primaryValue }))
+    );
+    setSyncMeta(league, "poe.ninja", "ok");
+  } catch {
+    // Non-fatal -- see comment above.
+  }
 
   return { league, quoteCurrency, rows, source: "poe.ninja (live)", lastSyncedAt, error: null };
 }
