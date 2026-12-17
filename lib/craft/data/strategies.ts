@@ -278,6 +278,69 @@ STRATEGIES.push(
         alternativeFr: "Si une résistance revient souvent mais pas l'autre, garantir celle qui manque avec une Essence plutôt que de continuer à spammer à l'aveugle.",
       },
     ],
+  },
+  {
+    id: "strategy-crossbow-physical-balanced",
+    baseId: "base-tempered-crossbow",
+    targetAffixIds: ["affix-physical-damage", "affix-weapon-attack-speed"],
+    tier: "balanced",
+    titleEn: "Physical Damage + Attack Speed Crossbow (balanced)",
+    titleFr: "Arbalète Dégâts Physiques + Vitesse d'Attaque (équilibré)",
+    summaryEn: "Guarantee the prefix (flat Physical Damage) via Essence, then chase the suffix (Attack Speed) with a directional Exalted Orb.",
+    summaryFr: "Garantir le préfixe (Dégâts Physiques fixes) via Essence, puis viser le suffixe (Vitesse d'Attaque) avec une Orbe Exaltée directionnelle.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Guarantee added Physical Damage via a matching Essence on a Magic crossbow base.",
+        goalFr: "Garantir les Dégâts Physiques ajoutés via une Essence correspondante sur une base d'arbalète Magique.",
+        risk: "low",
+      },
+      {
+        methodId: "exalted",
+        omenIds: ["omen-dextral-exaltation"],
+        goalEn: "Force the suffix slot with a directional Exalted Orb to add Attack Speed.",
+        goalFr: "Forcer l'emplacement de suffixe avec une Orbe Exaltée directionnelle pour ajouter la Vitesse d'Attaque.",
+        risk: "medium",
+      },
+    ],
+  },
+  {
+    id: "strategy-quiver-bow-crit",
+    baseId: "base-ornate-quiver",
+    targetAffixIds: ["affix-quiver-bow-damage", "affix-quiver-crit"],
+    tier: "god-roll",
+    titleEn: "Bow Damage + Crit Chance Quiver, then Fracture (god roll)",
+    titleFr: "Carquois Dégâts d'Arc + Critique, puis Fracture (god roll)",
+    summaryEn:
+      "Guarantee the rarer suffix (Critical Hit Chance) first, chase the common prefix (Bow Damage) with a plain Exalted Orb, then Fracture whichever mod rolled highest so the quiver is safe to keep upgrading later.",
+    summaryFr:
+      "Garantir d'abord le suffixe le plus rare (Critique), viser le préfixe courant (Dégâts d'Arc) avec une Orbe Exaltée simple, puis fracturer l'affixe le mieux roll pour pouvoir continuer à améliorer le carquois sans risque plus tard.",
+    overallRisk: "high",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Guarantee Critical Hit Chance for Attacks via a matching Essence.",
+        goalFr: "Garantir les Chances de Coup Critique pour les Attaques via une Essence correspondante.",
+        risk: "low",
+      },
+      {
+        methodId: "exalted",
+        goalEn: "Add increased Damage with Bow Skills with a plain Exalted Orb.",
+        goalFr: "Ajouter les Dégâts avec les Compétences d'Arc augmentés avec une Orbe Exaltée simple.",
+        risk: "medium",
+      },
+      {
+        methodId: "fracturing-orb",
+        goalEn: "Fracture the best-rolled modifier so it's permanently safe before further gambling (e.g. chasing Added Fire Damage as a third mod).",
+        goalFr: "Fracturer l'affixe le mieux roll pour qu'il soit définitivement à l'abri avant tout pari supplémentaire (par ex. viser les Dégâts de Feu ajoutés comme troisième affixe).",
+        risk: "low",
+        alternativeEn: "Skip if two mods are already enough for your build.",
+        alternativeFr: "Sauter cette étape si deux affixes suffisent déjà pour votre build.",
+      },
+    ],
   }
 );
 
