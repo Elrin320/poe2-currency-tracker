@@ -14,6 +14,37 @@ import type { Mod } from "@/lib/craft/types";
 
 const ITEM_CLASSES = allItemClasses();
 
+/** The step labels in the dictionary carry their own "1. "/"2. " prefix for
+ * contexts without a visual step indicator. The planner now has a numbered
+ * rail doing that job, so strip the redundant leading digit for display. */
+function stripStepNumber(label: string) {
+  return label.replace(/^\d+\.\s*/, "");
+}
+
+function StepMedallion({ n, active }: { n: number; active: boolean }) {
+  return (
+    <div
+      className="relative z-10 w-9 h-9 rounded-full flex items-center justify-center font-display text-sm font-bold mb-8 sm:mb-10"
+      style={
+        active
+          ? {
+              background: "radial-gradient(circle at 35% 30%, var(--bronze-bright), var(--bronze-dim) 70%)",
+              color: "#140e08",
+              boxShadow: "0 0 0 3px var(--bg), 0 0 14px rgba(240,207,138,0.3)",
+            }
+          : {
+              background: "var(--bg-panel-raised)",
+              color: "var(--text-muted)",
+              border: "1px solid var(--border-bright)",
+              boxShadow: "0 0 0 3px var(--bg)",
+            }
+      }
+    >
+      {n}
+    </div>
+  );
+}
+
 function LevelBadge({ mod, ilvl, t }: { mod: Mod; ilvl: number; t: ReturnType<typeof useI18n>["t"] }) {
   const avail = isAvailableAtIlvl(mod, ilvl);
   if (avail === true) return null;
@@ -107,193 +138,260 @@ export default function PlannerPage() {
         </p>
       </div>
 
-      {/* Step 1: item class */}
-      <div className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4" style={{ background: "var(--bg-panel)" }}>
-        <h2 className="text-sm sm:text-base font-semibold" style={{ color: "var(--text)" }}>
-          {t.craft.search.chooseClass}
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {ITEM_CLASSES.map((cls) => (
-            <button
-              key={cls}
-              onClick={() => handleClassChange(cls)}
-              className="border px-3.5 py-2 text-sm sm:text-base transition-colors"
-              style={{
-                borderColor: cls === itemClass ? "var(--bronze-bright)" : "var(--border)",
-                background: cls === itemClass ? "var(--bg-panel-raised)" : "transparent",
-                color: "var(--text)",
-              }}
-            >
-              {cls}
-            </button>
-          ))}
-        </div>
-
-        <div className="border-t pt-3 sm:pt-4" style={{ borderColor: "var(--border)" }}>
-          <div className="flex items-center justify-between gap-3 mb-1.5">
-            <label htmlFor="ilvl-slider" className="text-sm sm:text-base font-medium" style={{ color: "var(--text)" }}>
-              {t.craft.search.ilvlLabel}
-            </label>
-            <span
-              className="font-[var(--font-display)] text-lg sm:text-xl tabular-nums px-2.5 py-0.5"
-              style={{ background: "var(--bg-panel-raised)", color: "var(--bronze-bright)" }}
-            >
-              {ilvl}
-            </span>
-          </div>
-          <input
-            id="ilvl-slider"
-            type="range"
-            min={1}
-            max={100}
-            value={ilvl}
-            onChange={(e) => setIlvl(Number(e.target.value))}
-            className="w-full"
-            style={{ accentColor: "var(--bronze-bright)" }}
+      {/* Numbered workbench rail + steps */}
+      <div className="grid grid-cols-[36px_1fr] sm:grid-cols-[44px_1fr] gap-0">
+        <div className="relative hidden sm:flex flex-col items-center">
+          <div
+            className="absolute top-5 bottom-5 w-px"
+            style={{ background: "linear-gradient(180deg, var(--bronze-dim), var(--border))", left: "50%", transform: "translateX(-50%)" }}
           />
-          <p className="text-xs sm:text-sm mt-1.5" style={{ color: "var(--text-muted)" }}>
-            {t.craft.search.ilvlHint}
-          </p>
+          <StepMedallion n={1} active />
+          <StepMedallion n={2} active />
+          <StepMedallion n={3} active={query.trim().length > 0} />
+          <StepMedallion n={4} active={selectedMods.length > 0} />
         </div>
-      </div>
 
-      {/* Step 2: free-text mod search */}
-      <div className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4" style={{ background: "var(--bg-panel)" }}>
-        <h2 className="text-sm sm:text-base font-semibold" style={{ color: "var(--text)" }}>
-          {t.craft.search.searchLabel}
-        </h2>
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t.craft.search.searchPlaceholder}
-          className="input-cut w-full border px-4 py-3 text-base"
-          style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
-        />
-
-        {query.trim() && (
-          <div className="space-y-2 max-h-96 overflow-y-auto">
-            {searchResults.length === 0 && (
-              <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                {t.craft.search.noResults}
-              </p>
-            )}
-            {searchResults.map((m) => (
-              <div
-                key={m.id}
-                className="flex items-center justify-between gap-3 border px-3.5 py-2.5 text-sm sm:text-base"
-                style={{ borderColor: "var(--border)" }}
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="text-[10px] uppercase px-1.5 py-0.5"
-                      style={{ background: "var(--bg-panel-raised)", color: "var(--text-muted)" }}
-                    >
-                      {m.kind === "prefix" ? t.craft.search.prefixLabel : t.craft.search.suffixLabel}
-                    </span>
-                    <TagIcons tags={m.tags} size={15} />
-                    <span className="font-medium text-sm sm:text-base" style={{ color: "var(--text)" }}>
-                      {m.name}
-                    </span>
-                    <LevelBadge mod={m} ilvl={ilvl} t={t} />
-                  </div>
-                  <div className="text-xs sm:text-sm truncate" style={{ color: "var(--text-muted)" }}>
-                    {m.statText}
-                  </div>
-                </div>
-                <button
-                  onClick={() => addMod(m)}
-                  className="btn-cut shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium"
-                  style={{ background: "var(--bronze)", color: "var(--bg)" }}
-                >
-                  {t.craft.search.addTarget}
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!customOpen ? (
-          <button
-            onClick={() => setCustomOpen(true)}
-            className="text-sm underline"
-            style={{ color: "var(--oxide-bright)" }}
+        <div className="flex flex-col gap-6 sm:gap-8">
+          {/* Step 1: item class */}
+          <div
+            className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4"
+            style={{ background: "var(--bg-panel)", borderColor: "var(--bronze-dim)", boxShadow: "0 0 0 1px var(--bronze-dim) inset" }}
           >
-            {t.craft.search.customStatButton}
-          </button>
-        ) : (
-          <div className="space-y-2 border-t pt-3" style={{ borderColor: "var(--border)" }}>
-            <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
-              {t.craft.search.customStatWarning}
-            </p>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={customText}
-                onChange={(e) => setCustomText(e.target.value)}
-                placeholder={t.craft.search.customStatPlaceholder}
-                className="input-cut flex-1 border px-4 py-3 text-base"
-                style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
-              />
-              <button
-                onClick={addCustomStat}
-                disabled={!customText.trim()}
-                className="btn-cut px-4 py-2.5 text-sm font-medium disabled:opacity-40"
-                style={{ background: "var(--oxide)", color: "var(--bg)" }}
-              >
-                {t.craft.search.customStatAdd}
-              </button>
+            <h2
+              className="font-display text-[13px] sm:text-sm font-semibold uppercase tracking-wide"
+              style={{ color: "var(--bronze-bright)" }}
+            >
+              {stripStepNumber(t.craft.search.chooseClass)}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {ITEM_CLASSES.map((cls) => (
+                <button
+                  key={cls}
+                  onClick={() => handleClassChange(cls)}
+                  className="border px-3.5 py-2 text-sm sm:text-base transition-colors"
+                  style={{
+                    borderColor: cls === itemClass ? "var(--bronze-bright)" : "var(--border)",
+                    background: cls === itemClass ? "var(--bg-panel-raised)" : "transparent",
+                    color: cls === itemClass ? "var(--bronze-bright)" : "var(--text)",
+                  }}
+                >
+                  {cls}
+                </button>
+              ))}
             </div>
           </div>
-        )}
-      </div>
 
-      {/* Step 3: selected targets */}
-      <div className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4" style={{ background: "var(--bg-panel)" }}>
-        <h2 className="text-sm sm:text-base font-semibold" style={{ color: "var(--text)" }}>
-          {t.craft.search.selectedTargets}
-        </h2>
-        {selectedMods.length === 0 ? (
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-            {t.craft.search.noTargetsYet}
-          </p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {selectedMods.map((m) => (
-              <span
-                key={m.id}
-                className="flex items-center gap-2 border px-3.5 py-2 text-sm sm:text-base"
-                style={{
-                  borderColor: m.confidence === "uncertain" ? "var(--oxide-bright)" : "var(--chaos-bright)",
-                  color: "var(--text)",
-                }}
-                title={m.statText}
-              >
-                <TagIcons tags={m.tags} size={13} max={3} />
-                {m.name}
-                <LevelBadge mod={m} ilvl={ilvl} t={t} />
-                <button
-                  onClick={() => removeMod(m.id)}
-                  aria-label={t.craft.search.remove}
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  ×
-                </button>
+          {/* Step 2: item level */}
+          <div
+            className="panel-cut p-5 sm:p-6 space-y-2"
+            style={{ background: "var(--bg-panel)", borderColor: "var(--bronze-dim)", boxShadow: "0 0 0 1px var(--bronze-dim) inset" }}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="ilvl-slider" className="text-sm sm:text-base font-medium" style={{ color: "var(--text)" }}>
+                {t.craft.search.ilvlLabel}
+              </label>
+              <span className="font-display text-lg sm:text-xl tabular-nums px-2.5 py-0.5" style={{ background: "var(--bg-panel-raised)", color: "var(--bronze-bright)" }}>
+                {ilvl}
               </span>
-            ))}
+            </div>
+            <input
+              id="ilvl-slider"
+              type="range"
+              min={1}
+              max={100}
+              value={ilvl}
+              onChange={(e) => setIlvl(Number(e.target.value))}
+              className="w-full"
+              style={{ accentColor: "var(--bronze-bright)" }}
+            />
+            <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
+              {t.craft.search.ilvlHint}
+            </p>
           </div>
-        )}
+
+          {/* Step 3: free-text mod search */}
+          <div
+            className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4"
+            style={
+              query.trim().length > 0
+                ? { background: "var(--bg-panel)", borderColor: "var(--bronze-dim)", boxShadow: "0 0 0 1px var(--bronze-dim) inset" }
+                : { background: "var(--bg-panel)" }
+            }
+          >
+            <h2
+              className="font-display text-[13px] sm:text-sm font-semibold uppercase tracking-wide"
+              style={{ color: query.trim().length > 0 ? "var(--bronze-bright)" : "var(--text)" }}
+            >
+              {stripStepNumber(t.craft.search.searchLabel)}
+            </h2>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.craft.search.searchPlaceholder}
+              className="input-cut w-full border px-4 py-3 text-base"
+              style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
+            />
+
+            {query.trim() && (
+              <div className="space-y-2 max-h-96 overflow-y-auto">
+                {searchResults.length === 0 && (
+                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                    {t.craft.search.noResults}
+                  </p>
+                )}
+                {searchResults.map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex items-center justify-between gap-3 border px-3.5 py-2.5 text-sm sm:text-base"
+                    style={{ borderColor: "var(--border)" }}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="text-[10px] uppercase px-1.5 py-0.5"
+                          style={{ background: "var(--bg-panel-raised)", color: "var(--text-muted)" }}
+                        >
+                          {m.kind === "prefix" ? t.craft.search.prefixLabel : t.craft.search.suffixLabel}
+                        </span>
+                        <TagIcons tags={m.tags} size={15} />
+                        <span className="font-medium text-sm sm:text-base" style={{ color: "var(--text)" }}>
+                          {m.name}
+                        </span>
+                        <LevelBadge mod={m} ilvl={ilvl} t={t} />
+                      </div>
+                      <div className="text-xs sm:text-sm truncate" style={{ color: "var(--text-muted)" }}>
+                        {m.statText}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => addMod(m)}
+                      className="btn-cut shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium"
+                      style={{ background: "var(--bronze)", color: "var(--bg)" }}
+                    >
+                      {t.craft.search.addTarget}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!customOpen ? (
+              <button
+                onClick={() => setCustomOpen(true)}
+                className="text-sm underline"
+                style={{ color: "var(--oxide-bright)" }}
+              >
+                {t.craft.search.customStatButton}
+              </button>
+            ) : (
+              <div className="space-y-2 border-t pt-3" style={{ borderColor: "var(--border)" }}>
+                <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
+                  {t.craft.search.customStatWarning}
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={customText}
+                    onChange={(e) => setCustomText(e.target.value)}
+                    placeholder={t.craft.search.customStatPlaceholder}
+                    className="input-cut flex-1 border px-4 py-3 text-base"
+                    style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
+                  />
+                  <button
+                    onClick={addCustomStat}
+                    disabled={!customText.trim()}
+                    className="btn-cut px-4 py-2.5 text-sm font-medium disabled:opacity-40"
+                    style={{ background: "var(--oxide)", color: "var(--bg)" }}
+                  >
+                    {t.craft.search.customStatAdd}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Step 4: selected targets */}
+          <div
+            className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4"
+            style={
+              selectedMods.length > 0
+                ? { background: "var(--bg-panel)", borderColor: "var(--bronze-dim)", boxShadow: "0 0 0 1px var(--bronze-dim) inset" }
+                : { background: "var(--bg-panel)" }
+            }
+          >
+            <h2
+              className="font-display text-[13px] sm:text-sm font-semibold uppercase tracking-wide"
+              style={{ color: selectedMods.length > 0 ? "var(--bronze-bright)" : "var(--text)" }}
+            >
+              {stripStepNumber(t.craft.search.selectedTargets)}
+            </h2>
+            {selectedMods.length === 0 ? (
+              <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                {t.craft.search.noTargetsYet}
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {selectedMods.map((m) => (
+                  <span
+                    key={m.id}
+                    className="relative flex items-center gap-2 border pl-4 pr-3.5 py-2 text-sm sm:text-base"
+                    style={{
+                      borderColor: m.confidence === "uncertain" ? "var(--oxide-bright)" : "var(--chaos-bright)",
+                      color: "var(--text)",
+                      background: "var(--bg-panel-raised)",
+                    }}
+                    title={m.statText}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-[-1px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
+                      style={{
+                        background: "var(--bg-panel)",
+                        boxShadow: `0 0 0 1px ${m.confidence === "uncertain" ? "var(--oxide-bright)" : "var(--chaos-bright)"}`,
+                      }}
+                    />
+                    <TagIcons tags={m.tags} size={13} max={3} />
+                    {m.name}
+                    <LevelBadge mod={m} ilvl={ilvl} t={t} />
+                    <button
+                      onClick={() => removeMod(m.id)}
+                      aria-label={t.craft.search.remove}
+                      style={{ color: "var(--text-muted)" }}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <button
-        onClick={handleBuildPlan}
-        disabled={selectedMods.length === 0}
-        className="btn-cut px-6 sm:px-8 py-3 sm:py-3.5 text-base sm:text-lg font-medium disabled:opacity-40"
-        style={{ background: "var(--bronze)", color: "var(--bg)" }}
+      {/* Sticky summary + build action */}
+      <div
+        className="sticky bottom-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4"
+        style={{ background: "#0d0a07", borderTop: "1px solid var(--bronze-dim)" }}
       >
-        {t.craft.buildPlan}
-      </button>
+        <span className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
+          {selectedMods.length} · {itemClass} · {t.craft.search.ilvlLabel} {ilvl}
+        </span>
+        <button
+          onClick={handleBuildPlan}
+          disabled={selectedMods.length === 0}
+          className="font-display font-bold text-[13px] sm:text-sm uppercase tracking-wider px-7 sm:px-9 py-3 sm:py-3.5 disabled:opacity-40"
+          style={{
+            background: "linear-gradient(180deg, var(--oxide-bright), var(--oxide) 80%)",
+            color: "var(--bronze-bright)",
+            border: "1px solid var(--bronze)",
+            clipPath: "polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)",
+            boxShadow: "0 2px 14px rgba(122,31,31,0.5), 0 1px 0 rgba(255,255,255,0.12) inset",
+          }}
+        >
+          {t.craft.buildPlan}
+        </button>
+      </div>
 
       {result && (
         <div className="space-y-3">
