@@ -4,8 +4,60 @@ import { findMethod } from "./data/methods";
 import { STRATEGIES } from "./data/strategies";
 import { ALLOY_VARIANTS, FLUX_VARIANTS } from "./data/alloys";
 import { findMatchingEssence, type EssenceFamily } from "./data/essences";
-import { estimateRandomRollRange, poolSizeFor, riskFromProbability } from "./probability";
-import type { AlloyVariant, Affix, FluxVariant, ItemBase, Mod, RiskLevel, Strategy } from "./types";
+import { estimateRandomRollRange, poolSizeFor, riskFromProbability, type ProbabilityRange } from "./probability";
+import type { AlloyVariant, Affix, FluxVariant, ItemBase, Mod, ModKind, RiskLevel, Strategy } from "./types";
+
+// Greedily sequences the random-roll ("chase") targets of a plan to
+// minimize avoidable failure/cost rather than just sorting by raw pool
+// size once: at each remaining slot, it asks "which of the targets I
+// haven't locked in yet has the best odds *right now*" -- recomputed
+// every round against whatever tags are already on the item -- and takes
+// that one next. A homogenising Omen is only attached when it actually
+// narrows that specific roll given the tags accumulated so far
+// (estimateRandomRollRange's own isRange flag); when a target's tags don't
+// overlap with anything already present, it's left as a plain Exalted Orb
+// instead of charging for an Omen that this project's own model shows no
+// benefit from. This is a greedy, not a globally-optimal, search -- it
+// never second-guesses an earlier pick to find a better overall ordering --
+// but it's honest about that in the generated plan's note rather than
+// claiming a true optimum.
+function buildChaseOrder<T extends { tags: string[]; kind: ModKind }>(
+  itemClass: string,
+  candidates: T[],
+  initialTags: string[]
+): { item: T; useOmen: boolean; range: ProbabilityRange | null }[] {
+  const remaining = [...candidates];
+  let accumulatedTags = [...initialTags];
+  const order: { item: T; useOmen: boolean; range: ProbabilityRange | null }[] = [];
+
+  while (remaining.length > 0) {
+    let bestIdx = 0;
+    let bestRange: ProbabilityRange | null = null;
+    let bestProbability = -1;
+
+    for (let idx = 0; idx < remaining.length; idx++) {
+      const candidate = remaining[idx];
+      const range = estimateRandomRollRange(
+        itemClass,
+        candidate.kind,
+        accumulatedTags.length > 0 ? accumulatedTags : undefined
+      );
+      const candidateProbability = range?.best.probability ?? 0;
+      if (candidateProbability > bestProbability) {
+        bestIdx = idx;
+        bestRange = range;
+        bestProbability = candidateProbability;
+      }
+    }
+
+    const chosen = remaining[bestIdx];
+    order.push({ item: chosen, useOmen: Boolean(bestRange?.isRange), range: bestRange });
+    accumulatedTags = [...accumulatedTags, ...chosen.tags];
+    remaining.splice(bestIdx, 1);
+  }
+
+  return order;
+}
 
 // The planner is deliberately rule-based, not a probability simulator: the
 // research behind this project found no verified mod-weight data source for
@@ -104,16 +156,15 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
     });
   }
 
-  chase.forEach((affix, i) => {
-    const isLast = i === chase.length - 1;
-    const homogenising = i !== 0;
-    const priorTags = [essenceTarget, ...chase.slice(0, i)].filter((a): a is Affix => Boolean(a)).flatMap((a) => a.tags);
-    const range = estimateRandomRollRange(base.itemClass, affix.kind, homogenising ? priorTags : undefined);
+  const chaseOrder = buildChaseOrder(base.itemClass, chase, essenceTarget ? essenceTarget.tags : []);
+
+  chaseOrder.forEach(({ item: affix, useOmen, range }, i) => {
+    const isLast = i === chaseOrder.length - 1;
     steps.push({
       methodId: "exalted",
-      omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
-      goalEn: `Add "${affix.nameEn}" with ${i === 0 ? "a plain Exalted Orb" : "a homogenising Exalted Orb, pulling toward tags already present"}.`,
-      goalFr: `Ajouter « ${affix.nameFr} » avec ${i === 0 ? "une Orbe Exaltée simple" : "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents"}.`,
+      omenIds: useOmen ? ["omen-homogenising-exaltation"] : undefined,
+      goalEn: `Add "${affix.nameEn}" with ${useOmen ? "a homogenising Exalted Orb, pulling toward tags already present" : "a plain Exalted Orb"}.`,
+      goalFr: `Ajouter « ${affix.nameFr} » avec ${useOmen ? "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents" : "une Orbe Exaltée simple"}.`,
       risk: riskFromProbability(targets.length > 2 ? "high" : "medium", range?.best.probability),
       alternativeEn: isLast
         ? "If the wrong modifier lands instead, Annul it (ideally with a directional Omen) and try again."
@@ -160,7 +211,7 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
     summaryFr: `Généré à partir des principes de craft généraux -- aucun guide rédigé n'existe encore pour cette combinaison exacte.${essenceNoteFr}`,
     overallRisk,
     confidence: "uncertain",
-    note: "This specific sequence hasn't been hand-verified -- it follows the same logic as the curated guides (guarantee the rarest Essence-matchable mod, then chase the rest), but treat the risk/cost as an estimate.",
+    note: "This specific sequence hasn't been hand-verified -- it follows the same logic as the curated guides (guarantee the rarest Essence-matchable mod via Essence, then chase the rest in whatever order currently offers the best odds, using a homogenising Omen only when it actually narrows that roll), but treat the risk/cost as an estimate.",
     steps,
   };
 
@@ -219,26 +270,22 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
   const tags = Array.from(new Set(mods.flatMap((m) => m.tags)));
   const related = findRelatedGuides(baseId, tags);
 
-  // Order for the best realistic odds, not just "prefixes before suffixes":
-  // guarantee (via Essence) whichever target is up against the biggest pool
+  // Guarantee (via Essence) whichever target is up against the biggest pool
   // of same-kind competitors -- i.e. the one least likely to show up on a
-  // random roll -- then attempt the rest from easiest to hardest, so
-  // homogenising Omens have the most tags already on the item by the time
-  // the hardest remaining mod is attempted. The Essence slot only goes to a
-  // mod a real Essence family (essences.ts) actually targets -- if the
-  // hardest mod has no match, the next-hardest one that does gets it
-  // instead; if NONE of them match, there's no Essence step at all, and
-  // every mod goes through the Exalted chase.
+  // random roll -- then hand the rest to buildChaseOrder, which sequences
+  // them greedily for the best odds at each remaining slot instead of a
+  // single easiest-to-hardest sort. The Essence slot only goes to a mod a
+  // real Essence family (essences.ts) actually targets -- if the hardest
+  // mod has no match, the next-hardest one that does gets it instead; if
+  // NONE of them match, there's no Essence step at all, and every mod goes
+  // through the Exalted chase.
   const scored = mods.map((m) => ({ mod: m, poolSize: poolSizeFor(m.itemClass, m.kind) }));
   const hardestFirst = [...scored].sort((a, b) => b.poolSize - a.poolSize);
   const essenceMatch = hardestFirst
     .map((x) => ({ mod: x.mod, essence: findMatchingEssence(x.mod.itemClass, x.mod.tags) }))
     .find((x): x is { mod: Mod; essence: EssenceFamily } => Boolean(x.essence));
   const first = essenceMatch?.mod;
-  const rest = scored
-    .filter((x) => x.mod !== first)
-    .sort((a, b) => a.poolSize - b.poolSize)
-    .map((x) => x.mod);
+  const restMods = scored.filter((x) => x.mod !== first).map((x) => x.mod);
 
   const steps: Strategy["steps"] = [];
 
@@ -254,16 +301,19 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
     });
   }
 
-  rest.forEach((m, i) => {
-    const isLast = i === rest.length - 1;
-    const homogenising = i !== 0;
-    const priorTags = [first, ...rest.slice(0, i)].filter((r): r is Mod => Boolean(r)).flatMap((r) => r.tags);
-    const range = estimateRandomRollRange(m.itemClass, m.kind, homogenising ? priorTags : undefined);
+  // All mods searched through the planner share one item class (the search
+  // is scoped to it), so any of them -- or the base, as a fallback -- names
+  // the right pool to measure odds against.
+  const itemClassForPool = mods[0]?.itemClass ?? base?.itemClass ?? "";
+  const chaseOrder = buildChaseOrder(itemClassForPool, restMods, first ? first.tags : []);
+
+  chaseOrder.forEach(({ item: m, useOmen, range }, i) => {
+    const isLast = i === chaseOrder.length - 1;
     steps.push({
       methodId: "exalted",
-      omenIds: i === 0 ? undefined : ["omen-homogenising-exaltation"],
-      goalEn: `Add "${m.name}" (${m.statText}) with ${i === 0 ? "a plain Exalted Orb" : "a homogenising Exalted Orb, pulling toward tags already present"}.`,
-      goalFr: `Ajouter « ${m.name} » (${m.statText}) avec ${i === 0 ? "une Orbe Exaltée simple" : "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents"}.`,
+      omenIds: useOmen ? ["omen-homogenising-exaltation"] : undefined,
+      goalEn: `Add "${m.name}" (${m.statText}) with ${useOmen ? "a homogenising Exalted Orb, pulling toward tags already present" : "a plain Exalted Orb"}.`,
+      goalFr: `Ajouter « ${m.name} » (${m.statText}) avec ${useOmen ? "une Orbe Exaltée homogénéisante, orientée vers les tags déjà présents" : "une Orbe Exaltée simple"}.`,
       risk: riskFromProbability(mods.length > 2 ? "high" : "medium", range?.best.probability),
       alternativeEn: isLast
         ? "If the wrong modifier lands instead, Annul it (ideally with a directional Omen) and try again."
@@ -311,7 +361,7 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
     summaryFr: `Généré à partir de votre propre recherche dans la véritable base de données de modificateurs -- aucun guide rédigé n'existe encore pour cette combinaison exacte.${essenceNoteFr}`,
     overallRisk,
     confidence: "uncertain",
-    note: "This plan is built from the real DaOpa modifier database (mods.ts), not invented, but the specific sequencing (which Essence, which Omen) is a generic best-practice heuristic, not a hand-verified recipe for these exact mods. The order itself follows one rule: whichever modifier is hardest to land on a random roll gets locked in with an Essence (only when a real Essence actually targets it), and the rest are attempted easiest-first so homogenising Omens have the most tags to pull toward by the time the hardest remaining one comes up.",
+    note: "This plan is built from the real DaOpa modifier database (mods.ts), not invented, but the specific sequencing (which Essence, which Omen) is a generic best-practice heuristic, not a hand-verified recipe for these exact mods. Whichever modifier is hardest to land on a random roll gets locked in with an Essence (only when a real Essence actually targets it); the rest are then taken one at a time in whatever order currently gives the best odds, recomputed after each step against the tags already on the item -- a homogenising Omen is only used when it actually narrows that specific roll, and skipped (falling back to a plain Exalted Orb) for a modifier whose tags don't overlap with anything already present. This is a greedy, step-by-step choice, not a search over every possible ordering, so it isn't guaranteed to be the mathematical optimum -- just a consistently better-than-arbitrary one.",
     steps,
   };
 
