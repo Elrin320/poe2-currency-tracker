@@ -1,4 +1,4 @@
-import Database from "better-sqlite3";
+import type Database from "better-sqlite3";
 import path from "path";
 import fs from "fs";
 import os from "os";
@@ -28,7 +28,23 @@ declare global {
 
 export function getDb(): Database.Database {
   if (!global.__poe2db) {
-    const db = new Database(DB_PATH);
+    // Loaded lazily (and only here) so that a failure to load the native
+    // binary -- which can happen on serverless platforms whose bundler
+    // doesn't trace/ship it correctly -- throws a normal, catchable error
+    // the first time someone actually needs the DB, instead of crashing this
+    // whole module (and everything that imports it) at import time.
+    let DatabaseCtor: typeof Database;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      DatabaseCtor = require("better-sqlite3");
+    } catch (err) {
+      throw new Error(
+        `better-sqlite3 native module unavailable in this runtime: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      );
+    }
+    const db = new DatabaseCtor(DB_PATH);
     db.pragma("journal_mode = WAL");
     db.exec(`
       CREATE TABLE IF NOT EXISTS currency_snapshots (
