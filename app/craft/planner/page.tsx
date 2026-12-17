@@ -73,22 +73,22 @@ export default function PlannerPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 space-y-8">
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-8">
       <div>
         <Link href="/craft" className="text-sm" style={{ color: "var(--bronze-bright)" }}>
           ← {t.craft.backToCraft}
         </Link>
-        <h1 className="font-[var(--font-display)] text-3xl mt-3 mb-2" style={{ color: "var(--text)" }}>
+        <h1 className="font-[var(--font-display)] text-3xl sm:text-4xl mt-3 mb-2" style={{ color: "var(--text)" }}>
           {t.craft.plannerTitle}
         </h1>
-        <p className="text-base" style={{ color: "var(--text-muted)" }}>
+        <p className="text-base sm:text-lg" style={{ color: "var(--text-muted)" }}>
           {t.craft.plannerIntro}
         </p>
       </div>
 
       {/* Step 1: item class */}
-      <div className="panel-cut p-5 space-y-3" style={{ background: "var(--bg-panel)" }}>
-        <h2 className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+      <div className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4" style={{ background: "var(--bg-panel)" }}>
+        <h2 className="text-sm sm:text-base font-semibold" style={{ color: "var(--text)" }}>
           {t.craft.search.chooseClass}
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -96,7 +96,7 @@ export default function PlannerPage() {
             <button
               key={cls}
               onClick={() => handleClassChange(cls)}
-              className="border px-3 py-1.5 text-sm transition-colors"
+              className="border px-3.5 py-2 text-sm sm:text-base transition-colors"
               style={{
                 borderColor: cls === itemClass ? "var(--bronze-bright)" : "var(--border)",
                 background: cls === itemClass ? "var(--bg-panel-raised)" : "transparent",
@@ -110,8 +110,8 @@ export default function PlannerPage() {
       </div>
 
       {/* Step 2: free-text mod search */}
-      <div className="panel-cut p-5 space-y-3" style={{ background: "var(--bg-panel)" }}>
-        <h2 className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+      <div className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4" style={{ background: "var(--bg-panel)" }}>
+        <h2 className="text-sm sm:text-base font-semibold" style={{ color: "var(--text)" }}>
           {t.craft.search.searchLabel}
         </h2>
         <input
@@ -119,12 +119,12 @@ export default function PlannerPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.craft.search.searchPlaceholder}
-          className="input-cut w-full border px-3 py-2 text-sm"
+          className="input-cut w-full border px-4 py-3 text-base"
           style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
         />
 
         {query.trim() && (
-          <div className="space-y-1.5 max-h-80 overflow-y-auto">
+          <div className="space-y-2 max-h-96 overflow-y-auto">
             {searchResults.length === 0 && (
               <p className="text-sm" style={{ color: "var(--text-muted)" }}>
                 {t.craft.search.noResults}
@@ -133,7 +133,7 @@ export default function PlannerPage() {
             {searchResults.map((m) => (
               <div
                 key={m.id}
-                className="flex items-center justify-between gap-3 border px-3 py-2 text-sm"
+                className="flex items-center justify-between gap-3 border px-3.5 py-2.5 text-sm sm:text-base"
                 style={{ borderColor: "var(--border)" }}
               >
                 <div className="min-w-0">
@@ -145,17 +145,17 @@ export default function PlannerPage() {
                       {m.kind === "prefix" ? t.craft.search.prefixLabel : t.craft.search.suffixLabel}
                     </span>
                     <TagIcons tags={m.tags} size={15} />
-                    <span className="font-medium" style={{ color: "var(--text)" }}>
+                    <span className="font-medium text-sm sm:text-base" style={{ color: "var(--text)" }}>
                       {m.name}
                     </span>
                   </div>
-                  <div className="text-xs truncate" style={{ color: "var(--text-muted)" }}>
+                  <div className="text-xs sm:text-sm truncate" style={{ color: "var(--text-muted)" }}>
                     {m.statText}
                   </div>
                 </div>
                 <button
                   onClick={() => addMod(m)}
-                  className="btn-cut shrink-0 px-3 py-1.5 text-xs font-medium"
+                  className="btn-cut shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium"
                   style={{ background: "var(--bronze)", color: "var(--bg)" }}
                 >
                   {t.craft.search.addTarget}
@@ -175,7 +175,7 @@ export default function PlannerPage() {
           </button>
         ) : (
           <div className="space-y-2 border-t pt-3" style={{ borderColor: "var(--border)" }}>
-            <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+            <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
               {t.craft.search.customStatWarning}
             </p>
             <div className="flex gap-2">
@@ -184,13 +184,13 @@ export default function PlannerPage() {
                 value={customText}
                 onChange={(e) => setCustomText(e.target.value)}
                 placeholder={t.craft.search.customStatPlaceholder}
-                className="input-cut flex-1 border px-3 py-2 text-sm"
+                className="input-cut flex-1 border px-4 py-3 text-base"
                 style={{ borderColor: "var(--border)", background: "var(--bg)", color: "var(--text)" }}
               />
               <button
                 onClick={addCustomStat}
                 disabled={!customText.trim()}
-                className="btn-cut px-3 py-2 text-xs font-medium disabled:opacity-40"
+                className="btn-cut px-4 py-2.5 text-sm font-medium disabled:opacity-40"
                 style={{ background: "var(--oxide)", color: "var(--bg)" }}
               >
                 {t.craft.search.customStatAdd}
@@ -201,8 +201,8 @@ export default function PlannerPage() {
       </div>
 
       {/* Step 3: selected targets */}
-      <div className="panel-cut p-5 space-y-3" style={{ background: "var(--bg-panel)" }}>
-        <h2 className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+      <div className="panel-cut p-5 sm:p-6 space-y-3 sm:space-y-4" style={{ background: "var(--bg-panel)" }}>
+        <h2 className="text-sm sm:text-base font-semibold" style={{ color: "var(--text)" }}>
           {t.craft.search.selectedTargets}
         </h2>
         {selectedMods.length === 0 ? (
@@ -214,7 +214,7 @@ export default function PlannerPage() {
             {selectedMods.map((m) => (
               <span
                 key={m.id}
-                className="flex items-center gap-2 border px-3 py-1.5 text-sm"
+                className="flex items-center gap-2 border px-3.5 py-2 text-sm sm:text-base"
                 style={{
                   borderColor: m.confidence === "uncertain" ? "var(--oxide-bright)" : "var(--chaos-bright)",
                   color: "var(--text)",
@@ -239,7 +239,7 @@ export default function PlannerPage() {
       <button
         onClick={handleBuildPlan}
         disabled={selectedMods.length === 0}
-        className="btn-cut px-6 py-3 font-medium disabled:opacity-40"
+        className="btn-cut px-6 sm:px-8 py-3 sm:py-3.5 text-base sm:text-lg font-medium disabled:opacity-40"
         style={{ background: "var(--bronze)", color: "var(--bg)" }}
       >
         {t.craft.buildPlan}

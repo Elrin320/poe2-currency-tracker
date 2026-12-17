@@ -8,12 +8,12 @@ export default function CraftLandingPage() {
   const { t } = useI18n();
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 space-y-10">
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-10">
       <div>
-        <h1 className="font-[var(--font-display)] text-3xl mb-3" style={{ color: "var(--text)" }}>
+        <h1 className="font-[var(--font-display)] text-3xl sm:text-4xl mb-3" style={{ color: "var(--text)" }}>
           {t.craft.title}
         </h1>
-        <p className="text-base max-w-2xl" style={{ color: "var(--text-muted)" }}>
+        <p className="text-base sm:text-lg max-w-2xl" style={{ color: "var(--text-muted)" }}>
           {t.craft.subtitle}
         </p>
       </div>

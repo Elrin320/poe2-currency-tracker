@@ -34,15 +34,15 @@ export default function CostEstimate({ strategy }: { strategy: Strategy }) {
   }
 
   return (
-    <div className="panel-cut-sm p-4 space-y-3" style={{ background: "var(--bg-panel)" }}>
-      <div className="text-xs uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+    <div className="panel-cut-sm p-4 sm:p-5 space-y-3 sm:space-y-4" style={{ background: "var(--bg-panel)" }}>
+      <div className="text-xs sm:text-sm uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
         {t.craft.estimatedCost}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4">
         {Object.entries(counts).map(([currencyId, qty]) => (
-          <span key={currencyId} className="inline-flex items-center gap-1.5 text-sm" style={{ color: "var(--text)" }}>
-            <MethodIcon id={currencyId} size={22} />
+          <span key={currencyId} className="inline-flex items-center gap-2 text-sm sm:text-base" style={{ color: "var(--text)" }}>
+            <MethodIcon id={currencyId} size={28} />
             <span style={{ color: "var(--text-muted)" }}>×{qty}</span>
           </span>
         ))}
@@ -50,11 +50,11 @@ export default function CostEstimate({ strategy }: { strategy: Strategy }) {
 
       {hasAnyPrice ? (
         <div className="flex items-center gap-2">
-          <CurrencyIcon src={rows.find((r) => r.id === "chaos")?.icon ?? null} alt="Chaos Orb" size={18} />
-          <span className="font-[var(--font-display)] text-lg tabular-nums" style={{ color: "var(--text)" }}>
+          <CurrencyIcon src={rows.find((r) => r.id === "chaos")?.icon ?? null} alt="Chaos Orb" size={22} />
+          <span className="font-[var(--font-display)] text-xl tabular-nums" style={{ color: "var(--text)" }}>
             ≈ {formatValue(totalChaos)}
           </span>
-          <span className="text-sm" style={{ color: "var(--text-muted)" }}>
+          <span className="text-sm sm:text-base" style={{ color: "var(--text-muted)" }}>
             {locale === "fr" ? "en Orbes Chaotiques" : "in Chaos Orbs"}
           </span>
         </div>
@@ -62,7 +62,7 @@ export default function CostEstimate({ strategy }: { strategy: Strategy }) {
         <div className="text-sm" style={{ color: "var(--text-muted)" }}>—</div>
       )}
       {untracked.length > 0 && (
-        <div className="text-xs" style={{ color: "var(--text-muted)" }}>
+        <div className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
           {t.craft.untrackedCurrencies}: {untracked.map((id) => resolveMethodDisplay(id, locale).name).join(", ")}
         </div>
       )}

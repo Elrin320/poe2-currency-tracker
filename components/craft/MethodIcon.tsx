@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import CurrencyIcon from "@/components/CurrencyIcon";
 import { iconUrlFor } from "@/lib/data/currency-icons";
@@ -64,12 +64,21 @@ export function resolveMethodDisplay(id: string, locale: "fr" | "en"): MethodDis
   };
 }
 
-function MethodTooltip({ display }: { display: MethodDisplay }) {
+const TOOLTIP_WIDTH = 272;
+const VIEWPORT_MARGIN = 10;
+
+function MethodTooltip({ display, top, left }: { display: MethodDisplay; top: number; left: number }) {
   const { t } = useI18n();
   return (
     <div
-      className="absolute left-1/2 bottom-full z-50 mb-2 w-64 -translate-x-1/2 border p-3 text-left shadow-lg"
-      style={{ background: "var(--bg-panel-raised)", borderColor: "var(--border-bright)" }}
+      className="fixed z-[100] border p-3 text-left shadow-lg"
+      style={{
+        top,
+        left,
+        width: TOOLTIP_WIDTH,
+        background: "var(--bg-panel-raised)",
+        borderColor: "var(--border-bright)",
+      }}
       role="tooltip"
     >
       <div className="font-[var(--font-display)] text-sm mb-1" style={{ color: "var(--bronze-bright)" }}>
@@ -97,20 +106,39 @@ function MethodTooltip({ display }: { display: MethodDisplay }) {
 
 export default function MethodIcon({ id, size = 20 }: { id: string; size?: number }) {
   const { locale } = useI18n();
-  const [hover, setHover] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const display = resolveMethodDisplay(id, locale);
+
+  // Positioned via getBoundingClientRect + `position: fixed` rather than a
+  // CSS-only absolute/centered tooltip: the icon can sit anywhere in a
+  // crowded row (cost breakdown, step header) or near a viewport edge, and a
+  // fixed-width centered tooltip there would silently clip off-screen or
+  // overlap neighbouring icons. This clamps it to stay fully on-screen and
+  // escapes any scrollable ancestor's overflow clipping.
+  function updatePosition() {
+    const rect = anchorRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const left = Math.min(
+      Math.max(VIEWPORT_MARGIN, rect.left + rect.width / 2 - TOOLTIP_WIDTH / 2),
+      window.innerWidth - TOOLTIP_WIDTH - VIEWPORT_MARGIN
+    );
+    const top = rect.bottom + 8;
+    setPos({ top, left });
+  }
 
   return (
     <span
+      ref={anchorRef}
       className="relative inline-flex"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
+      onMouseEnter={updatePosition}
+      onMouseLeave={() => setPos(null)}
+      onFocus={updatePosition}
+      onBlur={() => setPos(null)}
       tabIndex={0}
     >
       <CurrencyIcon src={iconUrlFor(id)} alt={display.name} category={paletteCategory(display.category)} size={size} />
-      {hover && <MethodTooltip display={display} />}
+      {pos && <MethodTooltip display={display} top={pos.top} left={pos.left} />}
     </span>
   );
 }

@@ -15,13 +15,13 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
   const summary = locale === "fr" ? strategy.summaryFr : strategy.summaryEn;
 
   return (
-    <div className="panel-cut p-5 space-y-4" style={{ background: "var(--bg-panel)" }}>
+    <div className="panel-cut p-4 sm:p-6 space-y-4 sm:space-y-5" style={{ background: "var(--bg-panel)" }}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="text-xs uppercase tracking-wide mb-1" style={{ color: "var(--bronze-bright)" }}>
             {t.craft.tier[strategy.tier]}
           </div>
-          <h3 className="font-[var(--font-display)] text-xl" style={{ color: "var(--text)" }}>
+          <h3 className="font-[var(--font-display)] text-xl sm:text-2xl" style={{ color: "var(--text)" }}>
             {title}
           </h3>
         </div>
@@ -31,21 +31,21 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
         </div>
       </div>
 
-      <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+      <p className="text-sm sm:text-base" style={{ color: "var(--text-muted)" }}>
         {summary}
       </p>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {strategy.targetAffixIds.map((id) => {
           const affix = findAffix(id);
           if (!affix) return null;
           return (
             <span
               key={id}
-              className="inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs"
+              className="inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs sm:text-sm"
               style={{ borderColor: "var(--border)", color: "var(--text)" }}
             >
-              <TagIcons tags={affix.tags} size={13} max={3} />
+              <TagIcons tags={affix.tags} size={15} max={3} />
               {locale === "fr" ? affix.nameFr : affix.nameEn}
             </span>
           );
@@ -60,20 +60,20 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
           return (
             <li
               key={i}
-              className="flex gap-3 p-3"
+              className="flex gap-3 sm:gap-4 p-3 sm:p-4"
               style={{ background: "var(--bg-panel-raised)", borderLeft: "3px solid var(--border-bright)" }}
             >
               <span
                 aria-label={`${t.craft.step} ${i + 1}`}
-                className="flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-bold"
+                className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center text-xs sm:text-sm font-bold"
                 style={{ background: "var(--bronze)", color: "var(--bg)", borderRadius: "999px" }}
               >
                 {i + 1}
               </span>
-              <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <MethodIcon id={step.methodId} size={26} />
-                  <span className="text-sm font-medium" style={{ color: "var(--text)" }}>
+                  <MethodIcon id={step.methodId} size={30} />
+                  <span className="text-sm sm:text-base font-medium" style={{ color: "var(--text)" }}>
                     {methodDisplay.name}
                   </span>
                   {step.omenIds?.map((omenId) => {
@@ -81,20 +81,20 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
                     return (
                       <span
                         key={omenId}
-                        className="inline-flex items-center gap-1 text-xs"
+                        className="inline-flex items-center gap-1 text-xs sm:text-sm"
                         style={{ color: "var(--oxide-bright)" }}
                       >
-                        + <MethodIcon id={omenId} size={20} /> {omenDisplay.name}
+                        + <MethodIcon id={omenId} size={24} /> {omenDisplay.name}
                       </span>
                     );
                   })}
                   <RiskBadge risk={step.risk} />
                 </div>
-                <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                <p className="text-sm sm:text-base" style={{ color: "var(--text-muted)" }}>
                   {goal}
                 </p>
                 {alt && (
-                  <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+                  <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
                     <span style={{ color: "var(--bronze-bright)" }}>{t.craft.alternative}: </span>
                     {alt}
                   </p>

@@ -30,7 +30,7 @@ export default function GuideDetailPage({ params }: { params: Promise<{ id: stri
   const base = findBase(strategy.baseId);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 space-y-6">
+    <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
       <Link href="/craft/guides" className="text-sm" style={{ color: "var(--bronze-bright)" }}>
         ← {t.craft.backToGuides}
       </Link>
