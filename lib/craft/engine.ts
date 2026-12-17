@@ -3,7 +3,7 @@ import { findBase } from "./data/bases";
 import { findMethod } from "./data/methods";
 import { STRATEGIES } from "./data/strategies";
 import { ALLOY_VARIANTS, FLUX_VARIANTS } from "./data/alloys";
-import { estimateRandomRollProbability } from "./probability";
+import { estimateRandomRollProbability, poolSizeFor } from "./probability";
 import type { AlloyVariant, Affix, FluxVariant, ItemBase, Mod, RiskLevel, Strategy } from "./types";
 
 // The planner is deliberately rule-based, not a probability simulator: the
@@ -197,8 +197,19 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
   const tags = Array.from(new Set(mods.flatMap((m) => m.tags)));
   const related = findRelatedGuides(baseId, tags);
 
-  const ordered = [...mods].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "prefix" ? -1 : 1));
-  const [first, ...rest] = ordered;
+  // Order for the best realistic odds, not just "prefixes before suffixes":
+  // guarantee (via Essence) whichever target is up against the biggest pool
+  // of same-kind competitors -- i.e. the one least likely to show up on a
+  // random roll -- then attempt the rest from easiest to hardest, so
+  // homogenising Omens have the most tags already on the item by the time
+  // the hardest remaining mod is attempted.
+  const scored = mods.map((m) => ({ mod: m, poolSize: poolSizeFor(m.itemClass, m.kind) }));
+  const hardestFirst = [...scored].sort((a, b) => b.poolSize - a.poolSize);
+  const first = hardestFirst[0]?.mod;
+  const rest = scored
+    .filter((x) => x.mod !== first)
+    .sort((a, b) => a.poolSize - b.poolSize)
+    .map((x) => x.mod);
 
   const steps: Strategy["steps"] = [];
 
@@ -260,7 +271,7 @@ export function planFromMods(baseId: string, mods: Mod[]): FreeformPlannerResult
     summaryFr: "Généré à partir de votre propre recherche dans la véritable base de données de modificateurs -- aucun guide rédigé n'existe encore pour cette combinaison exacte, et la correspondance Essence/Augure pour chaque modificateur n'a pas été vérifiée individuellement.",
     overallRisk,
     confidence: "uncertain",
-    note: "This plan is built from the real DaOpa modifier database (mods.ts), not invented, but the specific sequencing (which Essence, which Omen) is a generic best-practice heuristic, not a hand-verified recipe for these exact mods.",
+    note: "This plan is built from the real DaOpa modifier database (mods.ts), not invented, but the specific sequencing (which Essence, which Omen) is a generic best-practice heuristic, not a hand-verified recipe for these exact mods. The order itself follows one rule: whichever modifier is hardest to land on a random roll gets locked in with an Essence, and the rest are attempted easiest-first so homogenising Omens have the most tags to pull toward by the time the hardest remaining one comes up.",
     steps,
   };
 

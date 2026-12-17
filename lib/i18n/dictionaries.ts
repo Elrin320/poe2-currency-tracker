@@ -90,6 +90,9 @@ export interface Dictionary {
       badge: string;
       basis: string;
       basisSuffix: string;
+      overallLabel: string;
+      overallCaveat: string;
+      overallPartial: string;
     };
     search: {
       chooseClass: string;
@@ -228,6 +231,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
         badge: "estimation",
         basis: "Hypothèse simplificatrice : poids égal entre les",
         basisSuffix: "mods connus de ce type pour cette classe d'objet -- les poids réels du jeu ne sont pas vérifiés et peuvent être très différents.",
+        overallLabel: "Chance de réussite estimée (du premier coup)",
+        overallCaveat: "Cumul des étapes aléatoires ci-dessous sous l'hypothèse de poids égal -- ce n'est pas la probabilité réelle du jeu. Un coup raté se retente généralement (pour de la currency en plus), ce chiffre n'est donc pas « l'objet est inatteignable » mais « ça se passe comme prévu dès le premier essai ».",
+        overallPartial: "Estimation partielle : certaines étapes n'ont pas pu être chiffrées et ne sont pas incluses dans ce total.",
       },
       search: {
         chooseClass: "1. Choisir une classe d'objet",
@@ -363,6 +369,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
         badge: "estimate",
         basis: "Simplifying assumption: equal weight across the",
         basisSuffix: "known mods of this type for this item class -- the game's real weights aren't verified and may differ significantly.",
+        overallLabel: "Estimated odds of success (first try)",
+        overallCaveat: "The product of the random steps below, under the equal-weight assumption -- not the game's real probability. A missed roll can usually be retried (for more currency), so this isn't \"the item is unreachable,\" it's \"everything lands exactly as planned on the first attempt.\"",
+        overallPartial: "Partial estimate: some steps couldn't be scored and aren't included in this total.",
       },
       search: {
         chooseClass: "1. Choose an item class",

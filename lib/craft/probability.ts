@@ -1,5 +1,5 @@
 import { MODS } from "./data/mods";
-import type { ModKind } from "./types";
+import type { ModKind, StrategyStep } from "./types";
 
 // Approximate odds for a random-roll crafting step (plain or homogenising
 // Exalted Orb, Chaos Orb reroll, Regal Orb). This project's one hard rule
@@ -53,4 +53,33 @@ export function estimateRandomRollProbability(
   const poolSize = poolSizeFor(itemClass, kind, homogenisingTags);
   if (poolSize === 0) return null;
   return { probability: 1 / poolSize, poolSize };
+}
+
+export interface OverallEstimate {
+  probability: number; // 0..1, product of each step's first-try odds
+  complete: boolean; // false if a random-roll step had no estimate to include
+}
+
+// Chains each step's own (already-labelled-as-approximate) odds into one
+// figure: the estimated chance that every random-roll step in this plan
+// hits its target mod on its FIRST attempt, in order. This is not "the
+// chance you eventually finish the craft" -- a missed Exalted Orb can
+// usually be re-attempted (at the cost of more currency, or an Annul if the
+// slot is now occupied by the wrong mod) -- it's the odds of the plan
+// going exactly as written without any detours. Returns null when no step
+// in the plan carries an estimate at all (nothing to chain).
+export function estimateOverallSuccessProbability(steps: StrategyStep[]): OverallEstimate | null {
+  const withEstimate = steps.filter((s) => typeof s.estimatedProbability === "number");
+  if (withEstimate.length === 0) return null;
+
+  const probability = withEstimate.reduce((acc, s) => acc * (s.estimatedProbability as number), 1);
+
+  // Every random-roll step in this project's generated plans uses
+  // methodId "exalted" -- if one of those is missing an estimate (its pool
+  // came back empty), the product above is a lower bound, not the real
+  // total, so callers must flag that rather than present it as complete.
+  const randomRollSteps = steps.filter((s) => s.methodId === "exalted");
+  const complete = randomRollSteps.length === withEstimate.length;
+
+  return { probability, complete };
 }

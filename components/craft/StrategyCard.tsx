@@ -8,6 +8,7 @@ import CostEstimate from "./CostEstimate";
 import MethodIcon, { resolveMethodDisplay } from "./MethodIcon";
 import TagIcons from "./TagIcons";
 import ProbabilityBadge from "./ProbabilityBadge";
+import OverallSuccessEstimate from "./OverallSuccessEstimate";
 import type { Strategy } from "@/lib/craft/types";
 
 export default function StrategyCard({ strategy }: { strategy: Strategy }) {
@@ -35,6 +36,8 @@ export default function StrategyCard({ strategy }: { strategy: Strategy }) {
       <p className="text-sm sm:text-base" style={{ color: "var(--text-muted)" }}>
         {summary}
       </p>
+
+      <OverallSuccessEstimate steps={strategy.steps} />
 
       <div className="flex flex-wrap gap-2">
         {strategy.targetAffixIds.map((id) => {
