@@ -26,7 +26,10 @@ export interface CurrencyExchangeLine {
   volumePrimaryValue?: number | null;
   maxVolumeCurrency?: string | null;
   maxVolumeRate?: number | null;
-  sparkline?: number[] | null;
+  // poe.ninja returns this as an object, not a plain array: e.g.
+  // { "totalChange": -65.09, "data": [null, -62.8, -62.95, ...] } -- the
+  // `data` array can itself contain `null` entries for missing samples.
+  sparkline?: { totalChange?: number | null; data?: (number | null)[] | null } | null;
 }
 
 export interface CurrencyExchangeOverview {

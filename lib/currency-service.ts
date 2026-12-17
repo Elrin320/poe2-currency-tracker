@@ -82,7 +82,11 @@ async function fetchLive(league: string): Promise<CurrencyDataResult> {
       primaryValue: line.primaryValue ?? null,
       quoteCurrency,
       volume: line.volumePrimaryValue ?? null,
-      sparkline: line.sparkline ?? null,
+      // Extract the plain numeric array from poe.ninja's { totalChange, data }
+      // shape, dropping null samples -- CurrencyRow.sparkline is a flat
+      // number[] (or null) for every consumer (Sparkline, home page grid...).
+      sparkline:
+        line.sparkline?.data?.filter((v): v is number => v !== null && v !== undefined) ?? null,
     };
   });
 
