@@ -587,3 +587,41 @@ export function modsForItemClass(itemClass: string): Mod[] {
 export function allItemClasses(): string[] {
   return Array.from(new Set(MODS.map((m) => m.itemClass))).sort();
 }
+
+// The highest level any mod family in the sourced database reaches. Used as
+// the planner's ilvl slider ceiling for *known* data -- real PoE2 item
+// levels can go higher (endgame maps drop items well above this), but this
+// database simply has no tier information past it, so filtering above this
+// point would be guessing, not honesty.
+export const MAX_KNOWN_LEVEL = 82;
+
+export interface LevelRange {
+  min: number;
+  max: number;
+}
+
+// Parses a Mod's `levelRange` ("1–82" or a single tier like "76") into
+// numbers. Returns null when the source data didn't have a clean range for
+// this mod (see the file header -- several suffix tables came through
+// garbled) -- callers must treat null as "unknown", never as "always
+// available" or "never available".
+export function parseLevelRange(levelRange?: string): LevelRange | null {
+  if (!levelRange) return null;
+  const parts = levelRange.split("–").map((p) => parseInt(p.trim(), 10));
+  if (parts.some((n) => Number.isNaN(n))) return null;
+  if (parts.length === 1) return { min: parts[0], max: parts[0] };
+  return { min: parts[0], max: parts[parts.length - 1] };
+}
+
+// Whether this mod's family can appear at all on an item of the given ilvl
+// -- i.e. ilvl is at least the family's lowest tier's required level. This
+// does NOT tell you which tier you'd land on (we only have the family's
+// overall level span, not a per-tier breakdown), so the UI must present
+// this as "obtainable from this ilvl", not "this exact tier at this ilvl".
+// Returns null (unknown) rather than guessing when the source data had no
+// usable level range.
+export function isAvailableAtIlvl(mod: Mod, ilvl: number): boolean | null {
+  const range = parseLevelRange(mod.levelRange);
+  if (!range) return null;
+  return ilvl >= range.min;
+}

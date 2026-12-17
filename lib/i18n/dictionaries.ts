@@ -103,6 +103,11 @@ export interface Dictionary {
       relatedGuidesTitle: string;
       relatedGuidesIntro: string;
       noTargetsYet: string;
+      ilvlLabel: string;
+      ilvlHint: string;
+      requiresIlvl: string;
+      unknownLevel: string;
+      ilvlWarningBanner: string;
     };
   };
 }
@@ -231,6 +236,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         relatedGuidesTitle: "Guides existants proches de votre recherche",
         relatedGuidesIntro: "Ces guides rédigés à l'avance couvrent des stats proches de celles que vous avez choisies -- ils sont plus fiables qu'un plan généré.",
         noTargetsYet: "Ajoutez au moins une stat visée pour générer un plan.",
+        ilvlLabel: "Niveau d'objet (ilvl)",
+        ilvlHint: "Détermine quels paliers d'affixes sont accessibles. Au-delà du niveau 82, notre base de données n'a pas de palier documenté -- tout y est considéré comme disponible par manque de donnée, pas par certitude.",
+        requiresIlvl: "Nécessite ilvl",
+        unknownLevel: "Niveau requis inconnu",
+        ilvlWarningBanner: "Certaines stats choisies nécessitent un niveau d'objet supérieur à celui indiqué ci-dessus -- vérifiez le niveau de votre base avant de lancer le craft.",
       },
     },
   },
@@ -356,6 +366,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         relatedGuidesTitle: "Existing guides close to your search",
         relatedGuidesIntro: "These pre-written guides cover stats close to the ones you picked -- they're more reliable than a generated plan.",
         noTargetsYet: "Add at least one target stat to generate a plan.",
+        ilvlLabel: "Item level (ilvl)",
+        ilvlHint: "Determines which affix tiers are reachable. Past level 82 our database has no documented tier -- everything there is treated as available for lack of data, not as a certainty.",
+        requiresIlvl: "Requires ilvl",
+        unknownLevel: "Required level unknown",
+        ilvlWarningBanner: "Some chosen stats need a higher item level than the one set above -- double-check your base's level before crafting.",
       },
     },
   },

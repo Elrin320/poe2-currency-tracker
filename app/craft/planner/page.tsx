@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/context";
 import { ITEM_BASES } from "@/lib/craft/data/bases";
-import { allItemClasses, deriveTags, searchMods } from "@/lib/craft/data/mods";
+import { allItemClasses, deriveTags, isAvailableAtIlvl, parseLevelRange, searchMods, MAX_KNOWN_LEVEL } from "@/lib/craft/data/mods";
 import { planFromMods } from "@/lib/craft/engine";
 import StrategyCard from "@/components/craft/StrategyCard";
 import StrategyCardCompact from "@/components/craft/StrategyCardCompact";
@@ -14,9 +14,28 @@ import type { Mod } from "@/lib/craft/types";
 
 const ITEM_CLASSES = allItemClasses();
 
+function LevelBadge({ mod, ilvl, t }: { mod: Mod; ilvl: number; t: ReturnType<typeof useI18n>["t"] }) {
+  const avail = isAvailableAtIlvl(mod, ilvl);
+  if (avail === true) return null;
+  if (avail === null) {
+    return (
+      <span className="text-[10px] sm:text-xs italic" style={{ color: "var(--text-muted)" }}>
+        ({t.craft.search.unknownLevel})
+      </span>
+    );
+  }
+  const range = parseLevelRange(mod.levelRange);
+  return (
+    <span className="text-[10px] sm:text-xs font-medium" style={{ color: "var(--oxide-bright)" }}>
+      {t.craft.search.requiresIlvl} {range?.min}
+    </span>
+  );
+}
+
 export default function PlannerPage() {
   const { t } = useI18n();
   const [itemClass, setItemClass] = useState<string>(ITEM_CLASSES[0]);
+  const [ilvl, setIlvl] = useState<number>(MAX_KNOWN_LEVEL);
   const [query, setQuery] = useState("");
   const [selectedMods, setSelectedMods] = useState<Mod[]>([]);
   const [customOpen, setCustomOpen] = useState(false);
@@ -72,6 +91,8 @@ export default function PlannerPage() {
     setResult(planFromMods(base.id, selectedMods));
   }
 
+  const hasLockedSelection = selectedMods.some((m) => isAvailableAtIlvl(m, ilvl) === false);
+
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-8">
       <div>
@@ -106,6 +127,33 @@ export default function PlannerPage() {
               {cls}
             </button>
           ))}
+        </div>
+
+        <div className="border-t pt-3 sm:pt-4" style={{ borderColor: "var(--border)" }}>
+          <div className="flex items-center justify-between gap-3 mb-1.5">
+            <label htmlFor="ilvl-slider" className="text-sm sm:text-base font-medium" style={{ color: "var(--text)" }}>
+              {t.craft.search.ilvlLabel}
+            </label>
+            <span
+              className="font-[var(--font-display)] text-lg sm:text-xl tabular-nums px-2.5 py-0.5"
+              style={{ background: "var(--bg-panel-raised)", color: "var(--bronze-bright)" }}
+            >
+              {ilvl}
+            </span>
+          </div>
+          <input
+            id="ilvl-slider"
+            type="range"
+            min={1}
+            max={100}
+            value={ilvl}
+            onChange={(e) => setIlvl(Number(e.target.value))}
+            className="w-full"
+            style={{ accentColor: "var(--bronze-bright)" }}
+          />
+          <p className="text-xs sm:text-sm mt-1.5" style={{ color: "var(--text-muted)" }}>
+            {t.craft.search.ilvlHint}
+          </p>
         </div>
       </div>
 
@@ -148,6 +196,7 @@ export default function PlannerPage() {
                     <span className="font-medium text-sm sm:text-base" style={{ color: "var(--text)" }}>
                       {m.name}
                     </span>
+                    <LevelBadge mod={m} ilvl={ilvl} t={t} />
                   </div>
                   <div className="text-xs sm:text-sm truncate" style={{ color: "var(--text-muted)" }}>
                     {m.statText}
@@ -223,6 +272,7 @@ export default function PlannerPage() {
               >
                 <TagIcons tags={m.tags} size={13} max={3} />
                 {m.name}
+                <LevelBadge mod={m} ilvl={ilvl} t={t} />
                 <button
                   onClick={() => removeMod(m.id)}
                   aria-label={t.craft.search.remove}
@@ -247,6 +297,14 @@ export default function PlannerPage() {
 
       {result && (
         <div className="space-y-3">
+          {hasLockedSelection && (
+            <div
+              className="panel-cut-sm p-3 text-sm"
+              style={{ background: "var(--bg-panel)", color: "var(--oxide-bright)", borderLeft: "3px solid var(--oxide-bright)" }}
+            >
+              {t.craft.search.ilvlWarningBanner}
+            </div>
+          )}
           {result.relatedStrategies.length > 0 && (
             <div className="space-y-3">
               <div>
