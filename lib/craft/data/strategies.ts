@@ -341,6 +341,55 @@ STRATEGIES.push(
         alternativeFr: "Sauter cette étape si deux affixes suffisent déjà pour votre build.",
       },
     ],
+  },
+  {
+    id: "strategy-sword-crit-physical",
+    baseId: "base-ornate-sword",
+    targetAffixIds: ["affix-physical-damage", "affix-crit-chance"],
+    tier: "balanced",
+    titleEn: "Physical Damage + Critical Hit Sword (balanced)",
+    titleFr: "Épée Dégâts Physiques + Critique (équilibré)",
+    summaryEn: "Guarantee the prefix (flat Physical Damage) via Essence, then chase the suffix (Critical Hit Chance) with a directional Exalted Orb.",
+    summaryFr: "Garantir le préfixe (Dégâts Physiques fixes) via Essence, puis viser le suffixe (Chances de Coup Critique) avec une Orbe Exaltée directionnelle.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "essence-normal",
+        goalEn: "Guarantee added Physical Damage via a matching Essence on a Magic sword base.",
+        goalFr: "Garantir les Dégâts Physiques ajoutés via une Essence correspondante sur une base d'épée Magique.",
+        risk: "low",
+      },
+      {
+        methodId: "exalted",
+        omenIds: ["omen-dextral-exaltation"],
+        goalEn: "Force the suffix slot with a directional Exalted Orb to add Critical Hit Chance.",
+        goalFr: "Forcer l'emplacement de suffixe avec une Orbe Exaltée directionnelle pour ajouter les Chances de Coup Critique.",
+        risk: "medium",
+      },
+    ],
+  },
+  {
+    id: "strategy-mace-stun-armour-break",
+    baseId: "base-forged-mace",
+    targetAffixIds: ["affix-armour-break", "affix-stun-buildup"],
+    tier: "economic",
+    titleEn: "Armour Break + Stun Buildup Mace (economic)",
+    titleFr: "Masse Brisure d'Armure + Étourdissement (économique)",
+    summaryEn: "Both target mods are on the same side (prefix/suffix split) and reasonably common for this base -- plain Chaos Orb spam is a sound first approach before spending on an Essence.",
+    summaryFr: "Les deux affixes visés sont sur des côtés différents (préfixe/suffixe) et relativement courants pour cette base -- un spam d'Orbe Chaotique simple est une bonne première approche avant de dépenser pour une Essence.",
+    overallRisk: "medium",
+    confidence: "community",
+    steps: [
+      {
+        methodId: "chaos",
+        goalEn: "Re-roll the item's modifiers repeatedly until both Armour Break and Stun Buildup appear together.",
+        goalFr: "Relancer les affixes de l'objet à répétition jusqu'à ce que Brisure d'Armure et Étourdissement apparaissent ensemble.",
+        risk: "medium",
+        alternativeEn: "If one keeps appearing but not the other, guarantee the missing one with an Essence instead of continuing to spam blindly.",
+        alternativeFr: "Si l'un revient souvent mais pas l'autre, garantir celui qui manque avec une Essence plutôt que de continuer à spammer à l'aveugle.",
+      },
+    ],
   }
 );
 

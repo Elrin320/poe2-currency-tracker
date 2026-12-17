@@ -2,7 +2,8 @@ import { AFFIXES, findAffix } from "./data/affixes";
 import { findBase } from "./data/bases";
 import { findMethod } from "./data/methods";
 import { STRATEGIES } from "./data/strategies";
-import type { RiskLevel, Strategy } from "./types";
+import { ALLOY_VARIANTS, FLUX_VARIANTS } from "./data/alloys";
+import type { AlloyVariant, Affix, FluxVariant, ItemBase, RiskLevel, Strategy } from "./types";
 
 // The planner is deliberately rule-based, not a probability simulator: the
 // research behind this project found no verified mod-weight data source for
@@ -17,6 +18,25 @@ import type { RiskLevel, Strategy } from "./types";
 export interface PlannerResult {
   matchedStrategy: Strategy | null;
   generated: Strategy | null;
+  alloySuggestions: AlloyVariant[];
+  fluxSuggestions: FluxVariant[];
+}
+
+// Alloys and Fluxes aren't baked into the generic step-generation heuristic
+// (their exact tooltip values are too unevenly verified to script a step
+// around confidently -- see alloys.ts), but when one plausibly matches a
+// target affix on the right slot, it's surfaced as an advisory alternative
+// rather than silently left out.
+function suggestAlternativeMechanics(base: ItemBase, targets: Affix[]): { alloys: AlloyVariant[]; fluxes: FluxVariant[] } {
+  const targetTags = new Set(targets.flatMap((a) => a.tags));
+
+  const alloys = ALLOY_VARIANTS.filter(
+    (alloy) => alloy.slot === base.slot && alloy.tags?.some((tag) => targetTags.has(tag))
+  );
+
+  const fluxes = FLUX_VARIANTS.filter((flux) => targetTags.has(flux.toTag));
+
+  return { alloys, fluxes };
 }
 
 export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResult {
@@ -26,18 +46,22 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
       targetAffixIds.every((id) => s.targetAffixIds.includes(id))
   );
 
+  const base = findBase(baseId);
+
   if (exactMatches.length > 0) {
     // Prefer the lowest-risk curated strategy that covers the request.
     const order: RiskLevel[] = ["low", "medium", "high"];
     exactMatches.sort((a, b) => order.indexOf(a.overallRisk) - order.indexOf(b.overallRisk));
-    return { matchedStrategy: exactMatches[0], generated: null };
+    const matched = exactMatches[0];
+    const matchedTargets = matched.targetAffixIds.map((id) => findAffix(id)).filter((a): a is Affix => Boolean(a));
+    const { alloys, fluxes } = base ? suggestAlternativeMechanics(base, matchedTargets) : { alloys: [], fluxes: [] };
+    return { matchedStrategy: matched, generated: null, alloySuggestions: alloys, fluxSuggestions: fluxes };
   }
 
-  const base = findBase(baseId);
-  if (!base) return { matchedStrategy: null, generated: null };
+  if (!base) return { matchedStrategy: null, generated: null, alloySuggestions: [], fluxSuggestions: [] };
 
-  const targets = targetAffixIds.map((id) => findAffix(id)).filter((a): a is NonNullable<typeof a> => Boolean(a));
-  if (targets.length === 0) return { matchedStrategy: null, generated: null };
+  const targets = targetAffixIds.map((id) => findAffix(id)).filter((a): a is Affix => Boolean(a));
+  if (targets.length === 0) return { matchedStrategy: null, generated: null, alloySuggestions: [], fluxSuggestions: [] };
 
   // Generic heuristic: guarantee the rarest-tagged mod with an Essence if
   // one plausibly exists for it, then chase the rest with Exalted Orbs,
@@ -106,7 +130,9 @@ export function planCraft(baseId: string, targetAffixIds: string[]): PlannerResu
     steps,
   };
 
-  return { matchedStrategy: null, generated };
+  const { alloys, fluxes } = suggestAlternativeMechanics(base, targets);
+
+  return { matchedStrategy: null, generated, alloySuggestions: alloys, fluxSuggestions: fluxes };
 }
 
 // Counts how many units of each currency id a strategy consumes, one unit

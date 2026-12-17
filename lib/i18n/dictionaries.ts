@@ -84,6 +84,8 @@ export interface Dictionary {
     slot: string;
     convertsFrom: string;
     convertsTo: string;
+    suggestionsTitle: string;
+    suggestionsIntro: string;
   };
 }
 
@@ -192,6 +194,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       slot: "Emplacement",
       convertsFrom: "Convertit",
       convertsTo: "en",
+      suggestionsTitle: "Mécaniques alternatives à considérer",
+      suggestionsIntro: "Ces options peuvent couvrir un ou plusieurs de vos affixes visés, mais leurs données exactes sont moins vérifiées que les étapes du plan ci-dessus.",
     },
   },
   en: {
@@ -297,6 +301,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       slot: "Slot",
       convertsFrom: "Converts",
       convertsTo: "into",
+      suggestionsTitle: "Alternative Mechanics to Consider",
+      suggestionsIntro: "These options may cover one or more of your target affixes, but their exact data is less verified than the plan steps above.",
     },
   },
 };

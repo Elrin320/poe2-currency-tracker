@@ -7,6 +7,7 @@ import { ITEM_BASES } from "@/lib/craft/data/bases";
 import { affixesForBase } from "@/lib/craft/data/affixes";
 import { planCraft } from "@/lib/craft/engine";
 import StrategyCard from "@/components/craft/StrategyCard";
+import MechanicsSuggestions from "@/components/craft/MechanicsSuggestions";
 
 export default function PlannerPage() {
   const { t, locale } = useI18n();
@@ -116,6 +117,7 @@ export default function PlannerPage() {
               <StrategyCard strategy={result.generated} />
             </>
           )}
+          <MechanicsSuggestions alloys={result.alloySuggestions} fluxes={result.fluxSuggestions} />
         </div>
       )}
     </div>

@@ -113,6 +113,10 @@ export interface AlloyVariant extends Sourced {
   slot: ItemSlot;
   effectEn: string;
   effectFr: string;
+  // Tags matching Affix.tags, used by the planner to suggest this Alloy
+  // when it plausibly covers one of the player's target affixes. Left
+  // empty when the effect doesn't correspond to any modelled affix tag.
+  tags?: string[];
 }
 
 // A specific Flux (Chilling/Blazing/Crackling/Void). These transform
@@ -126,6 +130,9 @@ export interface FluxVariant extends Sourced {
   fromTagsFr: string;
   toTagEn: string;
   toTagFr: string;
+  // The Affix tag this Flux's destination element corresponds to (e.g.
+  // "fire-res" for Blazing Flux), used by the planner for matching.
+  toTag: string;
 }
 
 export interface Strategy extends Sourced {
