@@ -8,6 +8,7 @@ import {
   type CurrencyExchangeItemMeta,
 } from "./poeninja";
 import { enrichCurrency } from "./data/currency-i18n";
+import { iconUrlFor } from "./data/currency-icons";
 import { recordSnapshots, setSyncMeta, getSyncMeta } from "./db";
 
 // Same writable-location logic as lib/db.ts: serverless platforms (Vercel,
@@ -77,7 +78,10 @@ async function fetchLive(league: string): Promise<CurrencyDataResult> {
       id: line.id,
       nameEn: enrichment.nameEn,
       nameFr: enrichment.nameFr,
-      icon: meta?.icon ?? null,
+      // poe.ninja's `icon` field is always null for PoE2 currency; resolve a
+      // real game-art icon from our id-keyed map first (see currency-icons.ts),
+      // falling back to poe.ninja's field in case it's ever populated.
+      icon: iconUrlFor(line.id) ?? meta?.icon ?? null,
       category: enrichment.category,
       categoryFr: enrichment.categoryFr,
       descriptionEn: enrichment.descriptionEn,
