@@ -7,6 +7,7 @@ import { useCurrencies } from "@/lib/hooks/useCurrencies";
 import CurrencyIcon from "@/components/CurrencyIcon";
 import PriceHistoryChart from "@/components/PriceHistoryChart";
 import ConverterWidget from "@/components/ConverterWidget";
+import BenchmarkValues from "@/components/BenchmarkValues";
 
 export default function CurrencyDetailPage({
   params,
@@ -52,6 +53,13 @@ export default function CurrencyDetailPage({
             </p>
             <p className="text-xs text-[var(--text-muted)]">{data?.quoteCurrency}</p>
           </div>
+        </div>
+      )}
+
+      {row && data && (
+        <div>
+          <p className="text-xs text-[var(--text-muted)] mb-2">{t.exchange.equivalentValues}</p>
+          <BenchmarkValues row={row} rows={data.rows} size={22} />
         </div>
       )}
 

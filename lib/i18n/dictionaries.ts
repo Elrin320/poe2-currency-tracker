@@ -25,6 +25,8 @@ export interface Dictionary {
     copy: string;
     copied: string;
     noData: string;
+    quickTo: string;
+    equivalentValues: string;
   };
   database: {
     title: string;
@@ -36,6 +38,7 @@ export interface Dictionary {
     updated: string;
     search: string;
     viewHistory: string;
+    equivalent: string;
   };
   history: {
     title: string;
@@ -79,6 +82,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       copy: "Copier le taux",
       copied: "Copié !",
       noData: "Pas encore de données de prix disponibles.",
+      quickTo: "Conversion rapide",
+      equivalentValues: "Équivalences",
     },
     database: {
       title: "Base de Données des Currencies",
@@ -90,6 +95,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       updated: "Mis à jour",
       search: "Rechercher par nom…",
       viewHistory: "Voir l'historique",
+      equivalent: "Équiv.",
     },
     history: {
       title: "Historique des prix",
@@ -139,6 +145,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       copy: "Copy rate",
       copied: "Copied!",
       noData: "No price data available yet.",
+      quickTo: "Quick convert",
+      equivalentValues: "Equivalent values",
     },
     database: {
       title: "Currency Database",
@@ -150,6 +158,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       updated: "Updated",
       search: "Search by name…",
       viewHistory: "View history",
+      equivalent: "Equiv.",
     },
     history: {
       title: "Price history",

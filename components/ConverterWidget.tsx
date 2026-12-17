@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { useCurrencies } from "@/lib/hooks/useCurrencies";
 import CurrencyIcon from "./CurrencyIcon";
 import StatusBadge from "./StatusBadge";
+import { BENCHMARK_IDS } from "./BenchmarkValues";
 import type { CurrencyRow } from "@/lib/currency-service";
 
 function displayName(row: CurrencyRow, locale: string) {
@@ -83,13 +84,37 @@ export default function ConverterWidget({ initialFromId }: { initialFromId?: str
           ⇄
         </button>
 
-        <CurrencySelect
-          label={t.exchange.to}
-          rows={sorted}
-          value={toRow?.id}
-          onChange={setToId}
-          locale={locale}
-        />
+        <div>
+          <CurrencySelect
+            label={t.exchange.to}
+            rows={sorted}
+            value={toRow?.id}
+            onChange={setToId}
+            locale={locale}
+          />
+          <div className="flex gap-1.5 mt-2">
+            {BENCHMARK_IDS.filter((id) => id !== fromRow?.id).map((id) => {
+              const bench = rows.find((r) => r.id === id);
+              if (!bench) return null;
+              const active = toRow?.id === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setToId(id)}
+                  title={displayName(bench, locale)}
+                  className={`btn-cut-sm flex items-center gap-1 border px-2 py-1 text-xs transition-colors ${
+                    active
+                      ? "border-[var(--bronze)] text-[var(--bronze-bright)] bg-[var(--bg-panel-raised)]"
+                      : "border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--bronze)]"
+                  }`}
+                >
+                  <CurrencyIcon src={bench.icon} alt={bench.nameEn} category={bench.category} size={14} />
+                  {displayName(bench, locale)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
